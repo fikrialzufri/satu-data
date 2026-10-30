@@ -13,7 +13,7 @@
                     <!-- /.card-header -->
                     <form id="passwordForm" action="{{ $action }}" method="post" role="form" enctype="multipart/form-data">
                         {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+
                         <div class="card-body">
                             <div class="form-group">
                                 <div>
@@ -73,6 +73,20 @@
                                             <span aria-hidden="true">&times;</span>
                                         </button>
                                     </div>
+                                @endif
+                            </div>
+
+                            <div class="form-group">
+                                <div>
+                                    <label for="current_password" class=" form-control-label">Password Saat Ini</label>
+                                </div>
+                                <div>
+                                    <input id="current_password" type="password" name="current_password" placeholder="Password Saat Ini"
+                                        autocomplete="current-password"
+                                        class="form-control  {{ $errors->has('current_password') ? 'form-control is-invalid' : '' }}">
+                                </div>
+                                @if ($errors->has('current_password'))
+                                    <div class="container-fluid alert alert-warning" role="alert">{{ $errors->first('current_password') }}</div>
                                 @endif
                             </div>
 

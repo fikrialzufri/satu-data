@@ -326,11 +326,9 @@ class InfografikController extends Controller
                 'thumbnai' => $thumbnailUrl,
                 'gallery' => $gallery,
                 'Kategori' => $kategori,
-                'DisusunOleh' => $infografik->createdBy->name ?? 'Admin Sismut',
+                'DisusunOleh' => 'Pemerintah Kabupaten Mahakam Ulu',
                 'Viewer' => $infografik->viewer ?? 0,
                 'url_sismut' => $urlSismut,
-                'created_by' => $infografik->createdBy->name ?? 'Admin Sismut',
-                'updated_by' => $infografik->updatedBy->name ?? 'Admin Sismut',
             ];
         }
 

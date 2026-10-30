@@ -229,6 +229,11 @@ class UserController extends Controller
             'email' => 'required|unique:users,email,' . $user->id,
         ];
 
+        // Perubahan password wajib membuktikan penguasaan password saat ini.
+        if ($request->filled('passwordNew') || $request->filled('passwordConfrim')) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+
         // Password hanya divalidasi jika pengguna memang ingin menggantinya.
         if ($request->filled('passwordNew') || $request->filled('passwordConfrim')) {
             $rules['passwordNew'] = [

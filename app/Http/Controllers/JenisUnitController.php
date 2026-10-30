@@ -55,14 +55,14 @@ class JenisUnitController extends Controller
                 'name'    => 'nama',
                 'input'    => 'text',
                 'alias'    => 'Nama Jenis Unit',
-                'validasi'    => ['required', 'unique', 'min:1'],
+                'validasi'    => ['required', 'unique', 'min:1', 'max:150'],
             ],
             [
                 'name'    => 'warna',
                 'input'    => 'warna',
                 'alias'    => 'Warna',
                 'default'    => '#006838',
-                'validasi'    => ['required'],
+                'validasi'    => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             ],
         ];
     }

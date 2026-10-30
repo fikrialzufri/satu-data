@@ -60,23 +60,25 @@ class LoginController extends Controller
     protected function validateLogin(Request $request)
     {
         $messages = [
-            'username.exists' => 'nik atau username tidak terdaftar',
+            'username.exists' => 'Username atau password salah.',
             'g-recaptcha-response.required' => 'Verifikasi keamanan gagal. Silakan coba lagi.',
         ];
 
+        // Jangan ungkap apakah username terdaftar; AuthenticatesUsers tetap memeriksa password.
         $rules = [
-            'username' => 'string|exists:users',
+            'username' => 'required|string',
         ];
 
         $secretKey = config('services.recaptcha.secret_key');
+        $recaptchaEnabled = !app()->environment('local') && !empty($secretKey);
 
-        if (!empty($secretKey)) {
+        if ($recaptchaEnabled) {
             $rules['g-recaptcha-response'] = 'required|string';
         }
 
         $request->validate($rules, $messages);
 
-        if (!empty($secretKey)) {
+        if ($recaptchaEnabled) {
             $this->validateRecaptcha($request, $secretKey);
         }
     }
