@@ -17,7 +17,8 @@ Route::get('/infografik', [InfografikController::class, 'apiIndex'])->name('info
 Route::group(['prefix' => 'v1'], function () {
     Route::group(['prefix' => 'auth'], function () {
         // Public routes (no authentication required)
-        Route::post('/login', [AuthController::class, 'login']);
+        Route::post('/login', [AuthController::class, 'login'])
+            ->middleware('throttle:5,1');
         
         // Protected routes (authentication required)
         Route::group(['middleware' => ['auth:sanctum']], function () {

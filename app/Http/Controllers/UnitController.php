@@ -282,7 +282,7 @@ class UnitController extends Controller
             'email' => 'required|unique:users',
             'password' => 'required|min:6',
             'passwordConfrim' => 'required|same:password|min:6',
-            'logo' => 'nullable|mimes:jpeg,bmp,png,jpg',
+            'logo' => 'nullable|image|mimes:jpeg,bmp,png,jpg|max:5120',
             'setuju' => 'required',
         ], $messages);
 
@@ -395,7 +395,7 @@ class UnitController extends Controller
             'password' => 'nullable|min:6',
             'passwordConfrim' => 'nullable|same:password|min:6',
             'detail_alamat' => 'required|string',
-            'logo' => 'nullable|mimes:jpeg,bmp,png,jpg',
+            'logo' => 'nullable|image|mimes:jpeg,bmp,png,jpg|max:5120',
             'setuju' => 'required',
         ], $messages);
 

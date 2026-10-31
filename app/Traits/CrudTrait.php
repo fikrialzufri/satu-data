@@ -154,37 +154,12 @@ trait CrudTrait
                                 $countAll = $countAll + 1;
                             }
                         } else {
-                            $lastquery = '';
-
-                            foreach ($searchValues[$key] as $index => $word) {
-                                if (preg_match("/^[a-zA-Z0-9]+$/", $word) == 1) {
-
-                                    if ($queryRaw) {
-                                        $count = $this->model()->whereRaw(rtrim($queryRaw, " and"))->count();
-                                        if ($count > 0) {
-                                            $countAll = $countAll + 1;
-                                            $lastquery = $queryRaw;
-
-                                            $queryRaw .= $val['name'] . ' LIKE "%' . $word . '%" and ';
-                                            if ($this->model()->whereRaw(rtrim($queryRaw, " and"))->count() == 0) {
-                                                $queryRaw = $lastquery;
-                                            }
-                                        }
-                                    } else {
-                                        $count = $this->model()->where($val['name'], 'like', "%{$word}%")->count();
-                                        if ($count > 0) {
-                                            $countAll = $countAll + 1;
-
-                                            $queryRaw .= $val['name'] . ' LIKE "%' . $word . '%" and ';
-                                            continue;
-                                        }
-                                    }
+                            foreach ($searchValues[$key] as $word) {
+                                if (preg_match("/^[a-zA-Z0-9]+$/", $word) === 1) {
+                                    $query->where($val['name'], 'like', "%{$word}%");
+                                    $countAll++;
                                 }
                             }
-                        }
-
-                        if ($queryRaw) {
-                            $query->whereRaw(rtrim($queryRaw, " and "));
                         }
                         if (count($queryArray) > 0) {
                             $query->where($queryArray);
