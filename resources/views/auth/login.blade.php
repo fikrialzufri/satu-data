@@ -102,7 +102,7 @@
     <script src="{{ asset('plugins/bootstrap/dist/js/bootstrap.min.js') }}"></script>
     <script src="{{ asset('plugins/perfect-scrollbar/dist/perfect-scrollbar.min.js') }}"></script>
     <script src="{{ asset('plugins/screenfull/dist/screenfull.js') }}"></script>
-    @if (!app()->environment('local') && config('services.recaptcha.site_key'))
+    @if (!app()->environment('local') && config('services.recaptcha.secret_key'))
         <script src="https://www.google.com/recaptcha/api.js?render={{ urlencode(config('services.recaptcha.site_key')) }}"></script>
         <script>
             document.getElementById('login-form').addEventListener('submit', function(event) {
