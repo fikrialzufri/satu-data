@@ -8,6 +8,8 @@
     <meta name="description" content="">
     <meta name="keywords" content="Satu Data">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://www.gstatic.com/firebasejs/; frame-src 'self' https://www.google.com;">
+
 
     <link rel="icon" href="{{ asset('img/logo.png') }}" type="image/x-icon" />
 
@@ -20,6 +22,7 @@
     <link rel="stylesheet" href="{{ asset('plugins/perfect-scrollbar/css/perfect-scrollbar.css') }}">
     <link rel="stylesheet" href="{{ asset('dist/css/theme.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    
     <script src="{{ asset('src/js/vendor/modernizr-2.8.3.min.js') }}"></script>
     <style>
         body,
