@@ -2,162 +2,171 @@
 @section('title', ucwords(str_replace([':', '_', '-', '*'], ' ', $title)))
 
 @section('content')
-    <div class="container-fluid">
-        <div class="row mb-3">
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center">
-                        <span class="text-muted mr-3">{{ $infografik->created_at->format('d F Y') }}</span>
-                        <span class="text-muted mr-3">|</span>
-                        <span class="text-muted">
-                            <i class="fa fa-eye"></i> {{ number_format($infografik->viewer ?? 0, 0, ',', '.') }}
-                        </span>
-                    </div>
-                    <div class="d-flex align-items-center">
-                        <span class="text-muted mr-2">Bagikan:</span>
+    <main class="public-page public-infographic-detail-page container-fluid">
+        <nav class="public-infographic-detail-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ route('infografik.index') }}"><i class="fas fa-arrow-left mr-1"></i> Galeri infografik</a>
+            <span>/</span>
+            <span>Detail infografik</span>
+        </nav>
 
-                        <a href="{{ route('infografik.ckan', $infografik->id) }}" class="btn btn-sm btn-outline-secondary"
-                            title="SEND CKAN">
-                            <i class="ik ik-send"></i>
-                        </a>
-                    </div>
+        @php
+            $kategoriName = $kategoriInfografik && is_object($kategoriInfografik) ? $kategoriInfografik->nama : 'Umum';
+            $createdName = $infografik->createdBy->name ?? 'Admin Sismut';
+            $updatedName = $infografik->updatedBy->name ?? 'Admin Sismut';
+            $authorName = $createdName;
+
+            if ($infografik->created_by && $infografik->updated_by && $infografik->created_by !== $infografik->updated_by) {
+                $authorName .= ' · Diperbarui oleh ' . $updatedName;
+            }
+        @endphp
+
+        <section class="public-infographic-detail-hero">
+            <div class="public-infographic-detail-hero-content">
+                <div class="public-infographic-detail-kicker">
+                    <span class="public-infographic-detail-kicker-dot"></span>
+                    {{ $kategoriName }}
+                </div>
+                <h1>{{ $infografik->judul }}</h1>
+                <p>Visual data publik Kabupaten Mahakam Ulu yang dirangkum untuk membantu membaca fakta dengan lebih cepat.</p>
+                <div class="public-infographic-detail-meta">
+                    <span><i class="far fa-calendar-alt mr-1"></i> {{ $infografik->created_at->format('d M Y') }}</span>
+                    <span><i class="fas fa-eye mr-1"></i> {{ number_format($infografik->viewer ?? 0, 0, ',', '.') }} dilihat</span>
                 </div>
             </div>
-        </div>
+            <div class="public-infographic-detail-hero-art" aria-hidden="true">
+                <span class="public-infographic-detail-hero-ring public-infographic-detail-hero-ring-one"></span>
+                <span class="public-infographic-detail-hero-ring public-infographic-detail-hero-ring-two"></span>
+                <span class="public-infographic-detail-hero-icon"><i class="fas fa-chart-pie"></i></span>
+                <span class="public-infographic-detail-hero-label">PUBLIC<br>DATA</span>
+            </div>
+            <a href="{{ route('infografik.ckan', $infografik->id) }}" class="public-infographic-detail-share" title="Kirim ke CKAN">
+                <i class="ik ik-send mr-1"></i> Kirim ke CKAN
+            </a>
+        </section>
 
-        <div class="row">
-            <div class="col-lg-6 col-md-12 mb-4">
-                <div class="infografik-section">
+        <section class="public-infographic-detail-layout">
+            <article class="public-infographic-visual-panel">
+                <div class="public-infographic-panel-heading">
+                    <div>
+                        <p class="public-section-kicker mb-1">Visual utama</p>
+                        <h2>Galeri infografik</h2>
+                    </div>
                     @if ($infografik->hasGallery && $infografik->hasGallery->count() > 0)
-                        <div class="gallery-main-container">
+                        <span class="public-infographic-gallery-count"><i class="fas fa-images mr-1"></i> {{ $infografik->hasGallery->count() }} visual</span>
+                    @else
+                        <span class="public-infographic-gallery-count"><i class="fas fa-image mr-1"></i> 1 visual</span>
+                    @endif
+                </div>
+
+                @if ($infografik->hasGallery && $infografik->hasGallery->count() > 0)
+                    <div class="gallery-main-container">
+                        <div class="owl-container">
+                            <div class="owl-carousel gallery-main" id="galleryMain">
+                                @foreach ($infografik->hasGallery as $index => $gallery)
+                                    <div class="gallery-item">
+                                        <img src="{{ asset('storage/gallery/' . $gallery->gambar) }}"
+                                            alt="{{ $infografik->judul }} - visual {{ $index + 1 }}">
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="gallery-thumbnails-wrapper">
                             <div class="owl-container">
-                                <div class="owl-carousel gallery-main" id="galleryMain">
-                                    @foreach ($infografik->hasGallery as $gallery)
-                                        <div class="gallery-item">
+                                <div class="owl-carousel gallery-thumbnails" id="galleryThumbnails">
+                                    @foreach ($infografik->hasGallery as $index => $gallery)
+                                        <div class="gallery-thumbnail-item" data-index="{{ $index }}">
                                             <img src="{{ asset('storage/gallery/' . $gallery->gambar) }}"
-                                                class="img-fluid rounded shadow"
-                                                alt="{{ $gallery->gambar ?? 'Gallery Image' }}"
-                                                style="width: 100%; max-height: 500px; object-fit: contain;">
+                                                alt="Pratinjau visual {{ $index + 1 }}">
                                         </div>
                                     @endforeach
                                 </div>
                             </div>
-
-                            <div class="gallery-thumbnails-wrapper mt-3">
-                                <div class="owl-container">
-                                    <div class="owl-carousel gallery-thumbnails" id="galleryThumbnails">
-                                        @foreach ($infografik->hasGallery as $index => $gallery)
-                                            <div class="gallery-thumbnail-item" data-index="{{ $index }}">
-                                                <img src="{{ asset('storage/gallery/' . $gallery->gambar) }}"
-                                                    class="img-fluid" alt="{{ $gallery->gambar ?? 'Gallery Image' }}">
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="gallery-description mt-3">
-                                <p id="mainGalleryDescription" class="text-muted mb-2">
-                                    {{ $infografik->hasGallery->first()->deskripsi ?? '' }}
-                                </p>
-                                <small class="text-muted">Sumber: Open Data Jabar, {{ date('Y') }}</small>
-                            </div>
                         </div>
-                    @elseif ($infografik->thumbnail)
-                        <div class="infografik-image mb-3">
-                            <img src="{{ asset('storage/gallery/' . $infografik->thumbnail) }}"
-                                class="img-fluid rounded shadow" alt="{{ $infografik->judul }}"
-                                style="width: 100%; max-height: 500px; object-fit: contain;">
-                        </div>
-                    @endif
-                </div>
-            </div>
 
-            <div class="col-lg-6 col-md-12">
-                <div class="article-section">
-
-                    @if ($infografik->isi_infografik)
-                        <div class="content-infografik">
-                            {!! $infografik->isi_infografik !!}
-                        </div>
-                    @else
-                        <p class="text-muted">Tidak ada konten artikel tersedia.</p>
-                    @endif
-
-                    <div class="article-meta mt-4 pt-3 border-top">
-                        <div class="mb-2">
-                            <strong>Topik:</strong>
-                            <span class="badge badge-primary">
-                                {{ $kategoriInfografik && is_object($kategoriInfografik) ? $kategoriInfografik->nama : 'Umum' }}
-                            </span>
-                        </div>
-                        <div>
-                            <strong>Disusun oleh:</strong>
-                            <span class="text-muted">
-                                @if ($infografik->created_by && $infografik->updated_by && $infografik->created_by === $infografik->updated_by)
-                                    {{ $infografik->createdBy->name ?? 'Admin Sismut' }}
-                                @elseif($infografik->created_by && $infografik->updated_by)
-                                    {{ $infografik->createdBy->name ?? 'Admin Sismut' }} | Diperbarui oleh:
-                                    {{ $infografik->updatedBy->name ?? 'Admin Sismut' }}
-                                @elseif($infografik->created_by)
-                                    {{ $infografik->createdBy->name ?? 'Admin Sismut' }}
-                                @else
-                                    Admin Sismut
-                                @endif
-                            </span>
+                        <div class="gallery-description">
+                            <p id="mainGalleryDescription">{{ $infografik->hasGallery->first()->deskripsi ?? '' }}</p>
+                            <small><i class="fas fa-database mr-1"></i> Sumber: Open Data Jabar, {{ date('Y') }}</small>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
+                @elseif ($infografik->thumbnail)
+                    <div class="infografik-image">
+                        <img src="{{ asset('storage/gallery/' . $infografik->thumbnail) }}"
+                            alt="{{ $infografik->judul }}">
+                    </div>
+                @else
+                    <div class="public-infographic-detail-empty-visual">
+                        <i class="fas fa-image"></i>
+                        <span>Visual belum tersedia</span>
+                    </div>
+                @endif
+            </article>
 
-        <div class="row mt-4">
-            <div class="col-12">
-                <a href="{{ route('infografik.index') }}" class="btn btn-secondary">
-                    <i class="fa fa-arrow-left"></i> Kembali
-                </a>
-            </div>
-        </div>
+            <article class="public-infographic-story-panel">
+                <div class="public-infographic-panel-heading">
+                    <div>
+                        <p class="public-section-kicker mb-1">Ringkasan</p>
+                        <h2>Tentang infografik</h2>
+                    </div>
+                    <span class="public-infographic-story-mark"><i class="fas fa-sparkles"></i></span>
+                </div>
+
+                @if ($infografik->isi_infografik)
+                    <div class="content-infografik">
+                        {!! $infografik->isi_infografik !!}
+                    </div>
+                @else
+                    <div class="public-infographic-detail-empty-copy">
+                        <i class="fas fa-align-left"></i>
+                        <p>Tidak ada konten artikel tersedia.</p>
+                    </div>
+                @endif
+
+                <div class="article-meta">
+                    <div class="public-infographic-detail-meta-row">
+                        <span><i class="fas fa-layer-group"></i> Topik</span>
+                        <strong>{{ $kategoriName }}</strong>
+                    </div>
+                    <div class="public-infographic-detail-meta-row">
+                        <span><i class="fas fa-user-edit"></i> Disusun oleh</span>
+                        <strong>{{ $authorName }}</strong>
+                    </div>
+                </div>
+            </article>
+        </section>
 
         @if (isset($relatedInfografik) && $relatedInfografik->count() > 0)
-            <div class="row mt-5 justify-content-center">
-                <div class="col-12">
-                    <div class="d-flex align-items-center mb-4">
-                        <h4 class="mb-0 mr-3">Infografik Terkait</h4>
-                        <div class="flex-grow-1"
-                            style="height: 2px; background: linear-gradient(to right, #28a745, transparent);"></div>
+            <section class="public-infographic-related-section" aria-labelledby="related-infografik-title">
+                <div class="public-infographic-related-heading">
+                    <div>
+                        <p class="public-section-kicker mb-1">Lanjutkan eksplorasi</p>
+                        <h2 id="related-infografik-title">Infografik terkait</h2>
                     </div>
+                    <a href="{{ route('infografik.index') }}">Lihat semua <i class="fas fa-arrow-right ml-1"></i></a>
                 </div>
-                @foreach ($relatedInfografik as $related)
-                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                        <a href="{{ route('infografik.detail', $related->slug) }}" class="text-decoration-none">
-                            <div class="card h-100">
+
+                <div class="public-infographic-related-grid">
+                    @foreach ($relatedInfografik as $related)
+                        <a href="{{ route('infografik.detail', $related->slug) }}" class="public-infographic-related-card">
+                            <div class="public-infographic-related-media">
                                 @if ($related->thumbnail)
-                                    <img src="{{ asset('storage/gallery/' . $related->thumbnail) }}" class="card-img-top"
-                                        alt="{{ $related->judul }}" style="height: 200px; object-fit: cover;">
+                                    <img src="{{ asset('storage/gallery/' . $related->thumbnail) }}"
+                                        alt="{{ $related->judul }}" loading="lazy">
                                 @else
-                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
-                                        style="height: 200px;">
-                                        <i class="fa fa-image fa-3x text-muted"></i>
-                                    </div>
+                                    <span><i class="fas fa-image"></i></span>
                                 @endif
-                                <div class="card-body">
-                                    <h6 class="card-title text-dark mb-2">
-                                        {{ Str::limit($related->judul, 60) }}
-                                    </h6>
-                                    @if ($related->kategoriInfografik && is_object($related->kategoriInfografik))
-                                        <span class="badge badge-primary badge-sm">
-                                            {{ $related->kategoriInfografik->nama ?? 'Umum' }}
-                                        </span>
-                                    @endif
-                                </div>
+                                <span class="public-infographic-related-arrow"><i class="fas fa-arrow-up-right"></i></span>
+                            </div>
+                            <div class="public-infographic-related-body">
+                                <span>{{ $related->kategoriInfografik->nama ?? 'Umum' }}</span>
+                                <h3>{{ Str::limit($related->judul, 60) }}</h3>
                             </div>
                         </a>
-                    </div>
-                @endforeach
-            </div>
+                    @endforeach
+                </div>
+            </section>
         @endif
-    </div>
+    </main>
 @stop
 
 @push('style')

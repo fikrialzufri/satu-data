@@ -4492,3 +4492,1272 @@ select.public-gallery-control:focus {
         align-self: flex-end;
     }
 }
+
+/* Infographic gallery refresh */
+.public-gallery-hero {
+    background: linear-gradient(115deg, #073f38 0%, #0b665a 55%, #138a73 100%);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 28px;
+    box-shadow: 0 24px 55px rgba(8, 68, 56, .2);
+    min-height: 318px;
+    padding: 43px 48px;
+}
+
+.public-gallery-hero::before {
+    border-color: rgba(196, 240, 215, .16);
+    height: 475px;
+    right: -150px;
+    top: -230px;
+    width: 475px;
+}
+
+.public-gallery-hero::after {
+    border-color: rgba(196, 240, 215, .1);
+    bottom: -270px;
+    height: 465px;
+    right: 175px;
+    width: 465px;
+}
+
+.public-gallery-hero-content {
+    max-width: 680px;
+}
+
+.public-gallery-context-brand {
+    letter-spacing: .9px;
+    margin-bottom: 20px;
+}
+
+.public-gallery-context-brand small {
+    color: rgba(255, 255, 255, .58);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .6px;
+}
+
+.public-gallery-eyebrow {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    letter-spacing: 1.8px;
+    margin-bottom: 15px;
+}
+
+.public-gallery-eyebrow-dot {
+    background: #b7f1ce;
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(183, 241, 206, .13), 0 0 18px rgba(183, 241, 206, .75);
+    display: inline-block;
+    height: 6px;
+    width: 6px;
+}
+
+.public-gallery-hero h1 {
+    font-size: clamp(32px, 4.2vw, 52px);
+    letter-spacing: -2px;
+    margin-bottom: 15px;
+}
+
+.public-gallery-hero h1 em {
+    color: #b9f0d0;
+    font-style: normal;
+}
+
+.public-gallery-hero-description {
+    color: rgba(255, 255, 255, .72);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 510px;
+}
+
+.public-gallery-hero-meta {
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.public-gallery-hero-meta span {
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, .1);
+    border-color: rgba(255, 255, 255, .2);
+    padding: 9px 12px;
+}
+
+.public-gallery-hero-art {
+    height: 265px;
+    right: 56px;
+    top: 17px;
+    width: 315px;
+}
+
+.public-gallery-art-grid {
+    background-image: linear-gradient(rgba(207, 250, 224, .14) 1px, transparent 1px), linear-gradient(90deg, rgba(207, 250, 224, .14) 1px, transparent 1px);
+    background-size: 25px 25px;
+    border: 1px solid rgba(207, 250, 224, .15);
+    border-radius: 24px;
+    height: 180px;
+    position: absolute;
+    right: 0;
+    top: 18px;
+    transform: rotate(-7deg);
+    width: 235px;
+}
+
+.public-gallery-art-glow {
+    background: #9af0c0;
+    border-radius: 50%;
+    filter: blur(35px);
+    height: 115px;
+    opacity: .23;
+    position: absolute;
+    right: 55px;
+    top: 57px;
+    width: 115px;
+}
+
+.public-gallery-art-card {
+    backdrop-filter: blur(14px);
+    border-color: rgba(224, 255, 237, .28);
+    border-radius: 21px;
+    box-shadow: 0 18px 30px rgba(3, 44, 36, .14);
+    height: 182px;
+    width: 225px;
+}
+
+.public-gallery-art-card-back {
+    background: rgba(201, 247, 218, .06);
+    opacity: .85;
+    right: 11px;
+    top: 23px;
+    transform: rotate(14deg);
+}
+
+.public-gallery-art-card-middle {
+    background: rgba(201, 247, 218, .1);
+    opacity: .88;
+    right: 32px;
+    top: 37px;
+    transform: rotate(-8deg);
+}
+
+.public-gallery-art-card-front {
+    align-items: stretch;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 19px;
+    right: 50px;
+    top: 51px;
+    transform: rotate(4deg);
+}
+
+.public-gallery-art-card-topline,
+.public-gallery-art-card-bottomline {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.public-gallery-art-card-topline {
+    color: rgba(255, 255, 255, .7);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.public-gallery-art-card-front .public-gallery-art-card-topline {
+    color: rgba(255, 255, 255, .7);
+    font-size: 8px;
+    letter-spacing: 1.2px;
+}
+
+.public-gallery-art-card-topline i {
+    color: #b9f0d0;
+    font-size: 12px;
+}
+
+.public-gallery-art-card-icon {
+    align-items: center;
+    background: rgba(185, 240, 208, .17);
+    border: 1px solid rgba(220, 255, 234, .22);
+    border-radius: 15px;
+    color: #d1f9df;
+    display: flex;
+    font-size: 28px;
+    height: 56px;
+    justify-content: center;
+    width: 56px;
+}
+
+.public-gallery-art-card-bottomline {
+    color: rgba(255, 255, 255, .9);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.public-gallery-art-card-front .public-gallery-art-card-bottomline {
+    color: rgba(255, 255, 255, .9);
+    font-size: 11px;
+    letter-spacing: .4px;
+    line-height: 1.2;
+}
+
+.public-gallery-art-card-bottomline i {
+    color: #b9f0d0;
+    font-size: 13px;
+}
+
+.public-gallery-toolbar {
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(33, 76, 62, .07);
+    padding: 24px 26px 19px;
+}
+
+.public-gallery-toolbar-heading {
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.public-gallery-toolbar-heading h2 {
+    font-size: 21px;
+}
+
+.public-gallery-toolbar-note {
+    color: var(--public-muted);
+    font-size: 11px;
+    margin: 5px 0 0;
+}
+
+.public-gallery-total {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+    padding: 9px 12px;
+}
+
+.public-gallery-filter-form {
+    gap: 12px;
+    grid-template-columns: minmax(260px, 1.8fr) minmax(175px, .85fr) minmax(145px, .7fr) auto auto;
+}
+
+.public-gallery-control {
+    background: #f5faf7;
+    border-radius: 11px;
+    height: 47px;
+    padding-left: 13px;
+}
+
+.public-gallery-filter-submit,
+.public-gallery-reset {
+    border-radius: 11px;
+    height: 47px;
+}
+
+.public-gallery-filter-submit {
+    box-shadow: 0 8px 16px rgba(7, 58, 51, .13);
+    padding: 0 16px;
+}
+
+.public-gallery-reset {
+    padding: 0 15px;
+}
+
+.public-gallery-api-row {
+    margin-top: 20px;
+    padding-top: 16px;
+}
+
+.public-gallery-api-label code {
+    background: #f7fbf9;
+}
+
+.public-gallery-results-heading {
+    margin: 0 2px 16px;
+}
+
+.public-gallery-results-heading h2 {
+    font-size: 20px;
+}
+
+.public-infographic-grid {
+    gap: 20px;
+}
+
+.public-infographic-tile {
+    border-radius: 21px;
+    box-shadow: 0 10px 28px rgba(33, 76, 62, .06);
+}
+
+.public-infographic-tile:hover {
+    box-shadow: 0 20px 38px rgba(33, 76, 62, .14);
+    transform: translateY(-6px);
+}
+
+.public-infographic-tile-featured {
+    grid-column: span 2;
+}
+
+.public-infographic-tile-featured .public-infographic-tile-media,
+.public-infographic-tile-featured .public-infographic-tile-image-link,
+.public-infographic-tile-featured .public-infographic-tile-image-link img {
+    min-height: 286px;
+}
+
+.public-infographic-tile-featured .public-infographic-tile-body {
+    padding: 19px 20px 20px;
+}
+
+.public-infographic-tile-featured .public-infographic-tile-body h3 a {
+    font-size: 17px;
+}
+
+.public-infographic-tile-featured .public-infographic-tile-body p {
+    font-size: 11px;
+}
+
+.public-infographic-tile-media {
+    background: #e7f4ed;
+    min-height: 186px;
+}
+
+.public-infographic-tile-image-link,
+.public-infographic-tile-image-link img {
+    min-height: 186px;
+}
+
+.public-infographic-image-label {
+    backdrop-filter: blur(9px);
+    background: rgba(5, 59, 49, .68);
+    border-radius: 10px;
+    bottom: 13px;
+    padding: 7px 10px;
+}
+
+.public-infographic-tile-body {
+    padding: 17px 18px 18px;
+}
+
+.public-infographic-category {
+    letter-spacing: .25px;
+}
+
+.public-infographic-detail-link {
+    align-items: center;
+    display: inline-flex;
+    gap: 4px;
+    transition: gap .2s ease;
+}
+
+.public-infographic-tile:hover .public-infographic-detail-link {
+    gap: 8px;
+}
+
+@media (max-width: 1199px) {
+    .public-gallery-hero-art {
+        right: 30px;
+        transform: scale(.9);
+        transform-origin: right center;
+    }
+
+    .public-infographic-tile-featured .public-infographic-tile-media,
+    .public-infographic-tile-featured .public-infographic-tile-image-link,
+    .public-infographic-tile-featured .public-infographic-tile-image-link img {
+        min-height: 254px;
+    }
+}
+
+@media (max-width: 991px) {
+    .public-gallery-hero {
+        padding: 38px 38px;
+    }
+
+    .public-gallery-hero-art {
+        opacity: .42;
+        right: -4px;
+    }
+
+    .public-gallery-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .public-gallery-filter-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767px) {
+    .public-gallery-hero {
+        border-radius: 23px;
+        min-height: 364px;
+        padding: 29px 24px;
+    }
+
+    .public-gallery-hero h1 {
+        font-size: 32px;
+        letter-spacing: -1.3px;
+    }
+
+    .public-gallery-hero-description {
+        font-size: 12px;
+        max-width: 320px;
+    }
+
+    .public-gallery-hero-art {
+        bottom: -33px;
+        opacity: .3;
+        right: -47px;
+        top: auto;
+        transform: scale(.76);
+        transform-origin: bottom right;
+    }
+
+    .public-gallery-toolbar {
+        border-radius: 19px;
+        padding: 19px 18px 16px;
+    }
+
+    .public-gallery-toolbar-heading {
+        gap: 11px;
+        margin-bottom: 17px;
+    }
+
+    .public-gallery-toolbar-note {
+        font-size: 10px;
+    }
+
+    .public-gallery-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .public-gallery-filter-search {
+        grid-column: auto;
+    }
+
+    .public-gallery-filter-submit,
+    .public-gallery-reset {
+        width: 100%;
+    }
+
+    .public-infographic-tile-featured {
+        grid-column: span 2;
+    }
+
+    .public-infographic-tile-featured .public-infographic-tile-media,
+    .public-infographic-tile-featured .public-infographic-tile-image-link,
+    .public-infographic-tile-featured .public-infographic-tile-image-link img {
+        min-height: 190px;
+    }
+}
+
+@media (max-width: 420px) {
+    .public-infographic-tile-featured {
+        grid-column: span 1;
+    }
+
+    .public-infographic-tile-featured .public-infographic-tile-media,
+    .public-infographic-tile-featured .public-infographic-tile-image-link,
+    .public-infographic-tile-featured .public-infographic-tile-image-link img {
+        min-height: 185px;
+    }
+}
+
+/* Infographic detail refresh */
+.public-infographic-detail-page {
+    max-width: 1420px;
+}
+
+.public-infographic-detail-breadcrumb {
+    align-items: center;
+    color: var(--public-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 11px;
+    gap: 9px;
+    margin: 0 0 15px;
+}
+
+.public-infographic-detail-breadcrumb a {
+    color: var(--public-green);
+    font-weight: 800;
+}
+
+.public-infographic-detail-breadcrumb a:hover {
+    color: var(--public-green-dark);
+    text-decoration: none;
+}
+
+.public-infographic-detail-hero {
+    align-items: center;
+    background: linear-gradient(116deg, #073f38 0%, #0b665a 58%, #138a73 100%);
+    border: 1px solid rgba(255, 255, 255, .13);
+    border-radius: 28px;
+    box-shadow: 0 24px 55px rgba(8, 68, 56, .18);
+    color: #fff;
+    display: flex;
+    min-height: 300px;
+    overflow: hidden;
+    padding: 43px 48px;
+    position: relative;
+}
+
+.public-infographic-detail-hero::before,
+.public-infographic-detail-hero::after {
+    border: 1px solid rgba(197, 244, 216, .14);
+    border-radius: 50%;
+    content: '';
+    position: absolute;
+}
+
+.public-infographic-detail-hero::before {
+    height: 420px;
+    right: -135px;
+    top: -205px;
+    width: 420px;
+}
+
+.public-infographic-detail-hero::after {
+    bottom: -255px;
+    height: 410px;
+    right: 220px;
+    width: 410px;
+}
+
+.public-infographic-detail-hero-content {
+    max-width: 790px;
+    position: relative;
+    z-index: 2;
+}
+
+.public-infographic-detail-kicker {
+    align-items: center;
+    color: #c2f2d5;
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: 800;
+    gap: 9px;
+    letter-spacing: 1.4px;
+    margin-bottom: 17px;
+    text-transform: uppercase;
+}
+
+.public-infographic-detail-kicker-dot {
+    background: #b7f1ce;
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(183, 241, 206, .13), 0 0 18px rgba(183, 241, 206, .75);
+    display: inline-block;
+    height: 6px;
+    width: 6px;
+}
+
+.public-infographic-detail-hero h1 {
+    color: #fff;
+    font-size: clamp(30px, 4vw, 50px);
+    font-weight: 800;
+    letter-spacing: -1.8px;
+    line-height: 1.08;
+    margin: 0 0 15px;
+    max-width: 800px;
+}
+
+.public-infographic-detail-hero-content > p {
+    color: rgba(255, 255, 255, .73);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 590px;
+}
+
+.public-infographic-detail-meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 23px;
+}
+
+.public-infographic-detail-meta span {
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 30px;
+    color: rgba(255, 255, 255, .82);
+    font-size: 10px;
+    padding: 8px 11px;
+}
+
+.public-infographic-detail-hero-art {
+    height: 235px;
+    position: absolute;
+    right: 84px;
+    top: 31px;
+    width: 235px;
+    z-index: 1;
+}
+
+.public-infographic-detail-hero-ring {
+    border: 1px solid rgba(199, 248, 218, .2);
+    border-radius: 50%;
+    display: block;
+    position: absolute;
+}
+
+.public-infographic-detail-hero-ring-one {
+    height: 190px;
+    right: 18px;
+    top: 19px;
+    width: 190px;
+}
+
+.public-infographic-detail-hero-ring-two {
+    border-color: rgba(199, 248, 218, .13);
+    height: 130px;
+    right: 48px;
+    top: 49px;
+    width: 130px;
+}
+
+.public-infographic-detail-hero-icon {
+    align-items: center;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .08));
+    border: 1px solid rgba(231, 255, 239, .3);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(3, 49, 42, .2);
+    color: #d2f9df;
+    display: flex;
+    font-size: 47px;
+    height: 112px;
+    justify-content: center;
+    left: 50px;
+    position: absolute;
+    top: 61px;
+    transform: rotate(8deg);
+    width: 112px;
+}
+
+.public-infographic-detail-hero-label {
+    background: #b9f0d0;
+    border-radius: 12px;
+    bottom: 24px;
+    box-shadow: 0 10px 20px rgba(3, 49, 42, .16);
+    color: #075146;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.15;
+    padding: 8px 10px;
+    position: absolute;
+    right: 6px;
+    transform: rotate(-8deg);
+}
+
+.public-infographic-detail-share {
+    align-items: center;
+    background: rgba(255, 255, 255, .96);
+    border-radius: 11px;
+    bottom: 25px;
+    box-shadow: 0 10px 20px rgba(3, 49, 42, .16);
+    color: var(--public-green-dark);
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 11px 14px;
+    position: absolute;
+    right: 31px;
+    transition: box-shadow .2s ease, transform .2s ease;
+    z-index: 3;
+}
+
+.public-infographic-detail-share:hover {
+    box-shadow: 0 13px 24px rgba(3, 49, 42, .25);
+    color: var(--public-green-dark);
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+.public-infographic-detail-layout {
+    align-items: start;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr);
+    margin-top: 22px;
+}
+
+.public-infographic-visual-panel,
+.public-infographic-story-panel {
+    background: #fff;
+    border: 1px solid var(--public-line);
+    border-radius: 23px;
+    box-shadow: 0 10px 28px rgba(33, 76, 62, .06);
+    min-width: 0;
+    padding: 25px;
+}
+
+.public-infographic-story-panel {
+    position: sticky;
+    top: 95px;
+}
+
+.public-infographic-panel-heading,
+.public-infographic-related-heading {
+    align-items: flex-start;
+    display: flex;
+    justify-content: space-between;
+}
+
+.public-infographic-panel-heading {
+    margin-bottom: 18px;
+}
+
+.public-infographic-panel-heading h2,
+.public-infographic-related-heading h2 {
+    color: var(--public-ink);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    margin: 0;
+}
+
+.public-infographic-gallery-count {
+    background: var(--public-mint);
+    border: 1px solid #d2e9dd;
+    border-radius: 30px;
+    color: var(--public-green-dark);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 8px 11px;
+    white-space: nowrap;
+}
+
+.public-infographic-story-mark {
+    align-items: center;
+    background: var(--public-mint);
+    border-radius: 12px;
+    color: var(--public-green);
+    display: inline-flex;
+    font-size: 15px;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+}
+
+.public-infographic-visual-panel .gallery-main-container,
+.public-infographic-visual-panel .infografik-image {
+    min-width: 0;
+}
+
+.public-infographic-visual-panel .gallery-main .gallery-item,
+.public-infographic-visual-panel .infografik-image {
+    align-items: center;
+    background: #f4faf7;
+    border: 1px solid #e1eee8;
+    border-radius: 17px;
+    display: flex;
+    justify-content: center;
+    min-height: 410px;
+    overflow: hidden;
+    padding: 18px;
+}
+
+.public-infographic-visual-panel .gallery-main .gallery-item img,
+.public-infographic-visual-panel .infografik-image img {
+    border-radius: 11px;
+    display: block;
+    max-height: 510px;
+    max-width: 100%;
+    object-fit: contain;
+    width: auto;
+}
+
+.public-infographic-visual-panel .gallery-main .owl-stage-outer {
+    border-radius: 17px;
+}
+
+.public-infographic-visual-panel .gallery-main .owl-nav {
+    align-items: center;
+    display: flex;
+    height: 0;
+    justify-content: space-between;
+    left: 0;
+    margin: 0;
+    padding: 0 17px;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+}
+
+.public-infographic-visual-panel .gallery-main .owl-nav button {
+    align-items: center;
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid rgba(207, 228, 217, .8);
+    border-radius: 50%;
+    box-shadow: 0 7px 16px rgba(24, 76, 57, .13);
+    color: var(--public-green-dark);
+    display: flex;
+    font-size: 12px;
+    height: 38px;
+    justify-content: center;
+    margin: 0;
+    pointer-events: all;
+    transition: transform .2s ease, background .2s ease;
+    width: 38px;
+}
+
+.public-infographic-visual-panel .gallery-main .owl-nav button:hover {
+    background: #fff;
+    transform: scale(1.08);
+}
+
+.public-infographic-visual-panel .gallery-thumbnails-wrapper {
+    background: #f7fbf9;
+    border: 1px solid #e7f1eb;
+    border-radius: 14px;
+    margin-top: 12px;
+    padding: 9px 10px 4px;
+}
+
+.public-infographic-visual-panel .gallery-thumbnails .gallery-thumbnail-item {
+    border: 2px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    opacity: .58;
+    overflow: hidden;
+    padding: 2px;
+    transition: border-color .2s ease, opacity .2s ease, transform .2s ease;
+}
+
+.public-infographic-visual-panel .gallery-thumbnails .gallery-thumbnail-item:hover,
+.public-infographic-visual-panel .gallery-thumbnails .gallery-thumbnail-item.active {
+    border-color: #5ab28d;
+    opacity: 1;
+    transform: translateY(-2px);
+}
+
+.public-infographic-visual-panel .gallery-thumbnails .gallery-thumbnail-item img {
+    border-radius: 6px;
+    display: block;
+    height: 62px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.public-infographic-visual-panel .gallery-thumbnails .owl-dots {
+    margin-top: 5px;
+}
+
+.public-infographic-visual-panel .gallery-thumbnails .owl-dot span {
+    background: #cde4d7;
+    height: 6px;
+    margin: 4px;
+    width: 6px;
+}
+
+.public-infographic-visual-panel .gallery-thumbnails .owl-dot.active span {
+    background: var(--public-green);
+}
+
+.public-infographic-visual-panel .gallery-description {
+    border-top: 1px solid #edf3f0;
+    margin-top: 16px;
+    padding: 14px 2px 0;
+}
+
+.public-infographic-visual-panel .gallery-description p {
+    color: var(--public-ink);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 7px;
+}
+
+.public-infographic-visual-panel .gallery-description small {
+    color: var(--public-muted);
+    font-size: 10px;
+}
+
+.public-infographic-detail-empty-visual {
+    align-items: center;
+    background: #f4faf7;
+    border: 1px dashed #cfe3d8;
+    border-radius: 17px;
+    color: var(--public-muted);
+    display: flex;
+    flex-direction: column;
+    font-size: 11px;
+    gap: 10px;
+    justify-content: center;
+    min-height: 410px;
+}
+
+.public-infographic-detail-empty-visual i {
+    color: var(--public-green);
+    font-size: 30px;
+}
+
+.public-infographic-story-panel .content-infografik {
+    color: #405b53;
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+.public-infographic-story-panel .content-infografik h1,
+.public-infographic-story-panel .content-infografik h2,
+.public-infographic-story-panel .content-infografik h3,
+.public-infographic-story-panel .content-infografik h4 {
+    color: var(--public-ink);
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 1.35em 0 .55em;
+}
+
+.public-infographic-story-panel .content-infografik h1 {
+    font-size: 24px;
+}
+
+.public-infographic-story-panel .content-infografik h2 {
+    font-size: 20px;
+}
+
+.public-infographic-story-panel .content-infografik h3,
+.public-infographic-story-panel .content-infografik h4 {
+    font-size: 16px;
+}
+
+.public-infographic-story-panel .content-infografik p {
+    margin-bottom: 1em;
+}
+
+.public-infographic-story-panel .content-infografik ul,
+.public-infographic-story-panel .content-infografik ol {
+    padding-left: 21px;
+}
+
+.public-infographic-story-panel .content-infografik li {
+    margin-bottom: 6px;
+}
+
+.public-infographic-story-panel .content-infografik a {
+    color: var(--public-green);
+    font-weight: 800;
+}
+
+.public-infographic-story-panel .content-infografik img {
+    border-radius: 13px;
+    height: auto;
+    margin: 17px 0;
+    max-width: 100%;
+}
+
+.public-infographic-detail-empty-copy {
+    align-items: center;
+    background: #f7fbf9;
+    border: 1px dashed #cfe3d8;
+    border-radius: 14px;
+    color: var(--public-muted);
+    display: flex;
+    flex-direction: column;
+    font-size: 11px;
+    gap: 8px;
+    justify-content: center;
+    min-height: 180px;
+    text-align: center;
+}
+
+.public-infographic-detail-empty-copy i {
+    color: var(--public-green);
+    font-size: 24px;
+}
+
+.public-infographic-detail-empty-copy p {
+    margin: 0;
+}
+
+.public-infographic-story-panel .article-meta {
+    border-top: 1px solid #e7f0eb;
+    margin-top: 23px;
+    padding-top: 17px;
+}
+
+.public-infographic-detail-meta-row {
+    align-items: flex-start;
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+    padding: 9px 0;
+}
+
+.public-infographic-detail-meta-row + .public-infographic-detail-meta-row {
+    border-top: 1px solid #f0f5f2;
+}
+
+.public-infographic-detail-meta-row span {
+    color: var(--public-muted);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.public-infographic-detail-meta-row span i {
+    color: var(--public-green);
+    margin-right: 5px;
+    width: 12px;
+}
+
+.public-infographic-detail-meta-row strong {
+    color: var(--public-ink);
+    font-size: 11px;
+    font-weight: 800;
+    text-align: right;
+}
+
+.public-infographic-related-section {
+    margin-top: 39px;
+}
+
+.public-infographic-related-heading {
+    align-items: flex-end;
+    margin-bottom: 17px;
+}
+
+.public-infographic-related-heading > a {
+    color: var(--public-green);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.public-infographic-related-heading > a:hover {
+    color: var(--public-green-dark);
+    text-decoration: none;
+}
+
+.public-infographic-related-grid {
+    display: grid;
+    gap: 17px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.public-infographic-related-card {
+    background: #fff;
+    border: 1px solid var(--public-line);
+    border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(33, 76, 62, .05);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    transition: box-shadow .22s ease, transform .22s ease;
+}
+
+.public-infographic-related-card:hover {
+    box-shadow: 0 17px 30px rgba(33, 76, 62, .13);
+    text-decoration: none;
+    transform: translateY(-5px);
+}
+
+.public-infographic-related-media {
+    background: #eaf4ef;
+    height: 165px;
+    overflow: hidden;
+    position: relative;
+}
+
+.public-infographic-related-media img {
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+    width: 100%;
+}
+
+.public-infographic-related-card:hover .public-infographic-related-media img {
+    transform: scale(1.05);
+}
+
+.public-infographic-related-media > span:first-child {
+    align-items: center;
+    color: #88a39a;
+    display: flex;
+    font-size: 25px;
+    height: 100%;
+    justify-content: center;
+    width: 100%;
+}
+
+.public-infographic-related-arrow {
+    align-items: center;
+    background: rgba(255, 255, 255, .9);
+    border-radius: 50%;
+    bottom: 10px;
+    color: var(--public-green-dark);
+    display: inline-flex;
+    font-size: 10px;
+    height: 28px;
+    justify-content: center;
+    position: absolute;
+    right: 10px;
+    width: 28px;
+}
+
+.public-infographic-related-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 14px 15px 16px;
+}
+
+.public-infographic-related-body > span {
+    color: var(--public-green);
+    font-size: 9px;
+    font-weight: 800;
+    margin-bottom: 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.public-infographic-related-body h3 {
+    color: var(--public-ink);
+    display: -webkit-box;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.45;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.public-infographic-related-card:hover .public-infographic-related-body h3 {
+    color: var(--public-green);
+}
+
+@media (max-width: 1199px) {
+    .public-infographic-detail-hero-art {
+        opacity: .55;
+        right: 35px;
+        transform: scale(.88);
+        transform-origin: right center;
+    }
+
+    .public-infographic-related-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991px) {
+    .public-infographic-detail-hero {
+        padding: 38px;
+    }
+
+    .public-infographic-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .public-infographic-story-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+    .public-infographic-detail-hero {
+        align-items: flex-start;
+        border-radius: 23px;
+        min-height: 390px;
+        padding: 29px 24px;
+    }
+
+    .public-infographic-detail-hero h1 {
+        font-size: 32px;
+        letter-spacing: -1.3px;
+        max-width: 100%;
+    }
+
+    .public-infographic-detail-hero-content > p {
+        font-size: 12px;
+        max-width: 310px;
+    }
+
+    .public-infographic-detail-hero-art {
+        bottom: -35px;
+        opacity: .26;
+        right: -38px;
+        top: auto;
+        transform: scale(.76);
+        transform-origin: bottom right;
+    }
+
+    .public-infographic-detail-share {
+        bottom: 22px;
+        left: 24px;
+        right: auto;
+    }
+
+    .public-infographic-visual-panel,
+    .public-infographic-story-panel {
+        border-radius: 19px;
+        padding: 18px;
+    }
+
+    .public-infographic-panel-heading h2,
+    .public-infographic-related-heading h2 {
+        font-size: 18px;
+    }
+
+    .public-infographic-visual-panel .gallery-main .gallery-item,
+    .public-infographic-visual-panel .infografik-image,
+    .public-infographic-detail-empty-visual {
+        min-height: 270px;
+        padding: 11px;
+    }
+
+    .public-infographic-visual-panel .gallery-main .owl-nav {
+        padding: 0 10px;
+    }
+
+    .public-infographic-visual-panel .gallery-main .owl-nav button {
+        height: 32px;
+        width: 32px;
+    }
+
+    .public-infographic-visual-panel .gallery-thumbnails .gallery-thumbnail-item img {
+        height: 50px;
+    }
+
+    .public-infographic-related-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .public-infographic-related-grid {
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .public-infographic-related-media {
+        height: 135px;
+    }
+
+    .public-infographic-related-body {
+        padding: 12px;
+    }
+
+    .public-infographic-related-body h3 {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 420px) {
+    .public-infographic-detail-hero {
+        min-height: 405px;
+    }
+
+    .public-infographic-related-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .public-infographic-related-media {
+        height: 180px;
+    }
+}

@@ -11,26 +11,35 @@
             <div class="public-gallery-hero-content">
                 <div class="public-context-hero-brand public-gallery-context-brand">
                     <span class="public-context-hero-mark">
-                        <img src="{{ asset('img/favicomahulu.png') }}" alt="Logo Kabupaten Mahakam Ulu">
+                        <img src="{{ asset('img/favicomahulu.png') }}" alt="Logo Kabupaten Mahakam Ulu" loading="eager">
                     </span>
-                    <span>SISMUT</span>
+                    <span>SISMUT <small>· Mahakam Ulu</small></span>
                 </div>
-                <p class="public-gallery-eyebrow"><i class="fas fa-star mr-2"></i> Pusat visual data</p>
-                <h1>Infografik Mahakam Ulu</h1>
+                <p class="public-gallery-eyebrow"><span class="public-gallery-eyebrow-dot"></span> Pusat visual data daerah</p>
+                <h1>Data yang terlihat.<br><em>Insight yang lebih dekat.</em></h1>
                 <p class="public-gallery-hero-description">
-                    Temukan insight statistik sektoral dalam visual yang ringkas, informatif, dan mudah dipahami.
+                    Temukan statistik sektoral Kabupaten Mahakam Ulu dalam visual yang ringkas, informatif, dan mudah dipahami.
                 </p>
                 <div class="public-gallery-hero-meta" aria-label="Ringkasan infografik">
-                    <span><strong>{{ number_format($total, 0, ',', '.') }}</strong> infografik tersedia</span>
-                    <span><i class="fas fa-chart-pie mr-1"></i> Visual data publik</span>
+                    <span><strong>{{ number_format($total, 0, ',', '.') }}</strong> koleksi visual</span>
+                    <span><i class="fas fa-chart-pie mr-1"></i> Terbuka untuk publik</span>
                 </div>
             </div>
             <div class="public-gallery-hero-art" aria-hidden="true">
+                <div class="public-gallery-art-grid"></div>
+                <div class="public-gallery-art-glow"></div>
                 <div class="public-gallery-art-card public-gallery-art-card-back"></div>
                 <div class="public-gallery-art-card public-gallery-art-card-middle"></div>
                 <div class="public-gallery-art-card public-gallery-art-card-front">
-                    <i class="fas fa-chart-pie"></i>
-                    <span>Insight<br>data</span>
+                    <div class="public-gallery-art-card-topline">
+                        <span>DATA PULSE</span>
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="public-gallery-art-card-icon"><i class="fas fa-chart-pie"></i></div>
+                    <div class="public-gallery-art-card-bottomline">
+                        <span>Insight<br>data</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
                 </div>
             </div>
             @can('create-infografik')
@@ -45,6 +54,7 @@
                 <div>
                     <p class="public-section-kicker mb-1">Koleksi visual</p>
                     <h2 id="gallery-filter-title">Jelajahi infografik</h2>
+                    <p class="public-gallery-toolbar-note">Gunakan filter untuk menemukan data yang paling relevan.</p>
                 </div>
                 <span class="public-gallery-total"><i class="fas fa-layer-group mr-1"></i> {{ number_format($total, 0, ',', '.') }} hasil</span>
             </div>
@@ -110,7 +120,7 @@
 
         <section class="public-infographic-grid" aria-label="Daftar infografik">
             @forelse ($data as $infografik)
-                <article class="public-infographic-tile">
+                <article class="public-infographic-tile{{ $loop->first ? ' public-infographic-tile-featured' : '' }}">
                     <div class="public-infographic-tile-media">
                         <a href="{{ route('infografik.detail', $infografik->slug) }}" class="public-infographic-tile-image-link">
                             @if ($infografik->thumbnail)

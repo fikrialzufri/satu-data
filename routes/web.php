@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\URL;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/infografik', [InfografikController::class, 'index'])->name('infografik.index');
+Route::get('/infografiks', [InfografikController::class, 'index'])->name('infografik.gallery');
 Route::get('/pencarian', [SearchController::class, 'index'])->name('search');
 Route::get('/data-dasar/urusan', [DataDasarController::class, 'urusanIndex'])->name('data-dasar.urusan.index');
 Route::get('/data-dasar/unit', [DataDasarController::class, 'unitIndex'])->name('data-dasar.unit.index');
