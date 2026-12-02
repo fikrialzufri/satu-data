@@ -2,7 +2,7 @@
     <div class="sidebar-header">
         <a class="header-brand" href="{{ route('home') }}">
             <div class="logo-img">
-                <img height="40" src="{{ asset('img/logomenu.png') }}" class="header-brand-img" title="SIP Satu Data">
+                <img height="40" src="{{ asset('img/logomenu.png') }}" class="header-brand-img" title="SIP SISMUT">
             </div>
         </a>
         <div class="sidebar-action"><i class="ik ik-arrow-left-circle"></i></div>
@@ -157,34 +157,6 @@
                         </div>
                     @endcan
                 @endauth
-                @guest
-                    {{ $segment1 }}
-
-                    @if ($segment1 === 'element')
-                        @forelse ($unit as $item)
-                            <div class="nav-item {{ $segment2 == $item->nama ? 'active' : '' }}">
-                                <a href="{{ route('element.index') }}?unit_id={{ $item->id }}">
-                                    <i class="ik ik-box"></i>
-                                    <span>{{ $item->nama_singkat }}</span>
-                                </a>
-                            </div>
-                        @empty
-                        @endforelse
-                    @else
-                        @forelse ($jenis_data as $item)
-                            <div class="nav-item {{ $segment2 == $item->nama ? 'active' : '' }}">
-                                <a href="#" class="jenisdatamenumodal" data-nama="{{ $item->nama }}"
-                                    data-id="{{ $item->id }}" data-url="{{ route('kategorielement') }}?element_id=">
-                                    <i class="ik ik-box"></i>
-                                    <span>{{ $item->nama }}</span>
-                                </a>
-                            </div>
-                        @empty
-                        @endforelse
-                    @endif
-
-
-                @endguest
             </nav>
         </div>
     </div>

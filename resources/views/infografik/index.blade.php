@@ -1,194 +1,207 @@
 @extends('template.app')
+
 @section('title', ucwords(str_replace([':', '_', '-', '*'], ' ', $title)))
 
 @section('content')
-    <div class="container-fluid">
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card mb-4">
-                    <div class="card-body bg-success">
-                        <div class="d-block">
-                            <div class="">
-                                <b>
-                                    URL
-                                </b>
-                                <br>
-                                <code id="urlapi">{{ route('infografik.api') }}</code>
-                                <br>
-                                <button class="btn btn-xs btn-dark" id="buttonCopy" data-toggle="tooltip" type="button"
-                                    data-original-title="Copy to clipboard"><i class="fa fa-copy"></i>
-                                    Copy API Url</button>
-                            </div>
-                        </div>
+    <main class="public-page public-gallery-page container-fluid">
+        <section class="public-gallery-hero public-context-hero mb-4" style="--hero-color: #0f766e;">
+            <div class="public-context-hero-background" aria-hidden="true">
+                <img src="{{ asset('img/bag.jpg') }}" alt="">
+            </div>
+            <div class="public-gallery-hero-content">
+                <div class="public-context-hero-brand public-gallery-context-brand">
+                    <span class="public-context-hero-mark">
+                        <img src="{{ asset('img/favicomahulu.png') }}" alt="Logo Kabupaten Mahakam Ulu">
+                    </span>
+                    <span>SISMUT</span>
+                </div>
+                <p class="public-gallery-eyebrow"><i class="fas fa-star mr-2"></i> Pusat visual data</p>
+                <h1>Infografik Mahakam Ulu</h1>
+                <p class="public-gallery-hero-description">
+                    Temukan insight statistik sektoral dalam visual yang ringkas, informatif, dan mudah dipahami.
+                </p>
+                <div class="public-gallery-hero-meta" aria-label="Ringkasan infografik">
+                    <span><strong>{{ number_format($total, 0, ',', '.') }}</strong> infografik tersedia</span>
+                    <span><i class="fas fa-chart-pie mr-1"></i> Visual data publik</span>
+                </div>
+            </div>
+            <div class="public-gallery-hero-art" aria-hidden="true">
+                <div class="public-gallery-art-card public-gallery-art-card-back"></div>
+                <div class="public-gallery-art-card public-gallery-art-card-middle"></div>
+                <div class="public-gallery-art-card public-gallery-art-card-front">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Insight<br>data</span>
+                </div>
+            </div>
+            @can('create-infografik')
+                <a href="{{ route('infografik.create') }}" class="public-gallery-create-button">
+                    <i class="fas fa-plus mr-1"></i> Tambah infografik
+                </a>
+            @endcan
+        </section>
+
+        <section class="public-gallery-toolbar mb-4" aria-labelledby="gallery-filter-title">
+            <div class="public-gallery-toolbar-heading">
+                <div>
+                    <p class="public-section-kicker mb-1">Koleksi visual</p>
+                    <h2 id="gallery-filter-title">Jelajahi infografik</h2>
+                </div>
+                <span class="public-gallery-total"><i class="fas fa-layer-group mr-1"></i> {{ number_format($total, 0, ',', '.') }} hasil</span>
+            </div>
+
+            <form method="GET" action="{{ route('infografik.index') }}" class="public-gallery-filter-form">
+                <div class="public-gallery-filter-field public-gallery-filter-search">
+                    <label for="judul">Cari infografik</label>
+                    <div class="public-gallery-control">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" id="judul" name="judul" value="{{ $search }}"
+                            placeholder="Cari berdasarkan judul..." autocomplete="off">
                     </div>
                 </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <p class="text-muted mb-0">Temukan informasi dan data dalam bentuk grafik yang mudah dipahami.</p>
-                    </div>
-                    @can('create-infografik')
-                        <a href="{{ route('infografik.create') }}" class="btn btn-primary">
-                            <i class="fa fa-plus"></i> Tambah Infografik
-                        </a>
-                    @endcan
+                <div class="public-gallery-filter-field">
+                    <label for="kategori_infografik_id">Topik</label>
+                    <select id="kategori_infografik_id" name="kategori_infografik_id" class="public-gallery-control">
+                        <option value="">Semua topik</option>
+                        @foreach ($kategoriOptions as $option)
+                            <option value="{{ $option['id'] }}" {{ $kategoriId == $option['id'] ? 'selected' : '' }}>
+                                {{ $option['value'] }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
-
-                <form method="GET" action="{{ route('infografik.index') }}" class="mb-4">
-                    <div class="row">
-                        <div class="col-md-4 mb-3 mb-md-0 d-flex flex-column">
-                            <label for="judul" class="form-label mb-1" style="height: 20px;">Cari infografik</label>
-                            <div class="input-group flex-grow-1">
-                                <span class="input-group-text">
-                                    <i class="fa fa-search"></i>
-                                </span>
-                                <input type="text" class="form-control" id="judul" name="judul"
-                                    value="{{ $search }}" placeholder="Cari infografik..." style="height: 38px;">
-                            </div>
-                        </div>
-                        <div class="col-md-3 mb-3 mb-md-0 d-flex flex-column">
-                            <label for="kategori_infografik_id" class="form-label mb-1" style="height: 20px;">Pilih
-                                Topik</label>
-                            <select class="form-control" id="kategori_infografik_id" name="kategori_infografik_id"
-                                style="height: 38px;">
-                                <option value="">Semua Topik</option>
-                                @foreach ($kategoriOptions as $option)
-                                    <option value="{{ $option['id'] }}"
-                                        {{ $kategoriId == $option['id'] ? 'selected' : '' }}>
-                                        {{ $option['value'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-3 mb-3 mb-md-0 d-flex flex-column">
-                            <label for="sort" class="form-label mb-1" style="height: 20px;">Urutkan</label>
-                            <select class="form-control" id="sort" name="sort" style="height: 38px;">
-                                <option value="terbaru" {{ $sort == 'terbaru' ? 'selected' : '' }}>Terbaru</option>
-                                <option value="terlama" {{ $sort == 'terlama' ? 'selected' : '' }}>Terlama</option>
-                                <option value="a-z" {{ $sort == 'a-z' ? 'selected' : '' }}>A-Z</option>
-                                <option value="z-a" {{ $sort == 'z-a' ? 'selected' : '' }}>Z-A</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2 d-flex flex-column">
-                            <label class="form-label mb-1" style="height: 20px; visibility: hidden;">Filter</label>
-                            <button type="submit" class="btn btn-primary" style="height: 38px;">
-                                <i class="fa fa-filter"></i> Filter
-                            </button>
-                        </div>
-                    </div>
-                </form>
-
-                <div class="mb-3">
-                    <p class="text-muted mb-0">
-                        <strong>{{ number_format($total, 0, ',', '.') }}</strong> Infografik ditemukan
-                    </p>
+                <div class="public-gallery-filter-field">
+                    <label for="sort">Urutan</label>
+                    <select id="sort" name="sort" class="public-gallery-control">
+                        <option value="terbaru" {{ $sort == 'terbaru' ? 'selected' : '' }}>Terbaru</option>
+                        <option value="terlama" {{ $sort == 'terlama' ? 'selected' : '' }}>Terlama</option>
+                        <option value="a-z" {{ $sort == 'a-z' ? 'selected' : '' }}>A–Z</option>
+                        <option value="z-a" {{ $sort == 'z-a' ? 'selected' : '' }}>Z–A</option>
+                    </select>
                 </div>
+                <button type="submit" class="public-gallery-filter-submit">
+                    <i class="fas fa-sliders-h mr-1"></i> Terapkan
+                </button>
+                @if ($search || $kategoriId || $sort !== 'terbaru')
+                    <a href="{{ route('infografik.index') }}" class="public-gallery-reset">Reset</a>
+                @endif
+            </form>
+
+            <div class="public-gallery-api-row">
+                <div class="public-gallery-api-label">
+                    <span><i class="fas fa-code mr-1"></i> API publik</span>
+                    <code id="urlapi">{{ route('infografik.api') }}</code>
+                </div>
+                <button class="public-gallery-api-button" id="buttonCopy" type="button" title="Salin URL API">
+                    <i class="fas fa-copy mr-1"></i> Salin URL
+                </button>
+            </div>
+        </section>
+
+        <div class="public-gallery-results-heading">
+            <div>
+                <h2>Daftar infografik</h2>
+                @if ($total > 0)
+                    <p>Menampilkan {{ $data->firstItem() }}–{{ $data->lastItem() }} dari {{ number_format($total, 0, ',', '.') }} infografik.</p>
+                @else
+                    <p>Belum ada hasil yang sesuai dengan filter.</p>
+                @endif
             </div>
         </div>
 
-        <div class="row">
+        <section class="public-infographic-grid" aria-label="Daftar infografik">
             @forelse ($data as $infografik)
-                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                    <div class="card h-100 shadow-sm position-relative" style="transition: transform 0.2s, box-shadow 0.2s;"
-                        onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.15)';"
-                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.1)';">
-                        @canany(['edit-infografik', 'delete-infografik'])
-                            <div class="position-absolute top-0 end-0 p-2"
-                                style="z-index: 10; background: rgba(255, 255, 255, 0.9); border-radius: 0.25rem;">
-                                <div class="btn-group" role="group">
-                                    @can('edit-infografik')
-                                        <a href="{{ route('infografik.edit', $infografik->id) }}"
-                                            class="btn btn-sm btn-warning text-white" data-toggle="tooltip" data-placement="top"
-                                            title="Edit" onclick="event.stopPropagation();"
-                                            style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-                                            <i class="fa fa-edit"></i>
-                                        </a>
-                                    @endcan
-                                    @can('delete-infografik')
-                                        <form id="form-{{ $infografik->id }}"
-                                            action="{{ route('infografik.destroy', $infografik->id) }}" method="POST"
-                                            style="display: none;">
-                                            @csrf
-                                            @method('DELETE')
-                                        </form>
-                                        <button type="button" class="btn btn-sm btn-danger" data-toggle="tooltip"
-                                            data-placement="top" title="Hapus"
-                                            onclick="event.stopPropagation(); deleteconf('{{ $infografik->id }}');"
-                                            style="box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    @endcan
-                                </div>
-                            </div>
-                        @endcanany
-                        <a href="{{ route('infografik.detail', $infografik->slug) }}" class="text-decoration-none">
+                <article class="public-infographic-tile">
+                    <div class="public-infographic-tile-media">
+                        <a href="{{ route('infografik.detail', $infografik->slug) }}" class="public-infographic-tile-image-link">
                             @if ($infografik->thumbnail)
-                                <img src="{{ asset('storage/gallery/' . $infografik->thumbnail) }}" class="card-img-top"
-                                    alt="{{ $infografik->judul }}" style="height: 200px; object-fit: cover;">
+                                <img src="{{ asset('storage/gallery/' . $infografik->thumbnail) }}"
+                                    alt="{{ $infografik->judul }}" loading="lazy">
                             @else
-                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
-                                    style="height: 200px;">
-                                    <i class="fa fa-image fa-3x text-muted"></i>
+                                <div class="public-infographic-placeholder">
+                                    <i class="fas fa-image" aria-hidden="true"></i>
+                                    <span>Belum ada gambar</span>
                                 </div>
                             @endif
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title text-dark mb-2" style="font-size: 1rem; line-height: 1.4;">
-                                    {{ Str::limit($infografik->judul, 60) }}
-                                </h5>
-                                @if ($infografik->isi_infografik)
-                                    <p class="card-text text-muted small flex-grow-1" style="font-size: 0.875rem;">
-                                        {{ Str::limit(strip_tags($infografik->isi_infografik), 80) }}
-                                    </p>
-                                @endif
-                                <div class="mt-auto pt-2 border-top">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div>
-                                            @if ($infografik->kategoriInfografik)
-                                                <span class="badge badge-primary">
-                                                    {{ $infografik->kategoriInfografik }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <small class="text-muted">
-                                            <i class="fa fa-eye"></i> {{ number_format(rand(1000, 10000), 0, ',', '.') }}
-                                        </small>
-                                    </div>
-                                </div>
+                            <span class="public-infographic-image-label"><i class="fas fa-chart-pie mr-1"></i> Infografik</span>
+                        </a>
+
+                        @canany(['edit-infografik', 'delete-infografik'])
+                            <div class="public-infographic-admin-actions" aria-label="Aksi infografik">
+                                @can('edit-infografik')
+                                    <a href="{{ route('infografik.edit', $infografik->id) }}" class="public-infographic-admin-button edit"
+                                        title="Edit infografik" aria-label="Edit infografik">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                @endcan
+                                @can('delete-infografik')
+                                    <form id="form-{{ $infografik->id }}" action="{{ route('infografik.destroy', $infografik->id) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                    </form>
+                                    <button type="button" class="public-infographic-admin-button delete" title="Hapus infografik"
+                                        aria-label="Hapus infografik" onclick="deleteconf('{{ $infografik->id }}');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                @endcan
                             </div>
+                        @endcanany
+                    </div>
+
+                    <div class="public-infographic-tile-body">
+                        <div class="public-infographic-tile-meta">
+                            <span class="public-infographic-category">{{ $infografik->kategoriInfografik ?: 'Umum' }}</span>
+                            <span class="public-infographic-viewer"><i class="fas fa-eye mr-1"></i> {{ number_format($infografik->viewer ?? 0, 0, ',', '.') }}</span>
+                        </div>
+                        <h3>
+                            <a href="{{ route('infografik.detail', $infografik->slug) }}">{{ Str::limit($infografik->judul, 65) }}</a>
+                        </h3>
+                        @if ($infografik->isi_infografik)
+                            <p>{{ Str::limit(strip_tags($infografik->isi_infografik), 96) }}</p>
+                        @endif
+                        <a href="{{ route('infografik.detail', $infografik->slug) }}" class="public-infographic-detail-link">
+                            Lihat detail <i class="fas fa-arrow-right ml-1"></i>
                         </a>
                     </div>
-                </div>
+                </article>
             @empty
-                <div class="col-12">
-                    <div class="alert alert-info text-center">
-                        <i class="fa fa-info-circle"></i> Tidak ada infografik ditemukan.
-                    </div>
+                <div class="public-gallery-empty">
+                    <span class="public-gallery-empty-icon"><i class="fas fa-search"></i></span>
+                    <h3>Infografik belum ditemukan</h3>
+                    <p>Coba ubah kata kunci atau pilih topik yang lain.</p>
+                    <a href="{{ route('infografik.index') }}" class="public-gallery-empty-link">Lihat semua infografik</a>
                 </div>
             @endforelse
-        </div>
+        </section>
 
         @if ($data->hasPages())
-            <div class="row mt-4">
-                <div class="col-12">
-                    <div class="d-flex justify-content-center">
-                        {{ $data->appends(request()->query())->links() }}
-                    </div>
-                </div>
-            </div>
+            <nav class="public-gallery-pagination" aria-label="Navigasi halaman infografik">
+                {{ $data->appends(request()->query())->links() }}
+            </nav>
         @endif
-    </div>
+    </main>
 @endsection
-
 
 @push('script')
     <script>
         $('#buttonCopy').on('click', function() {
             var copyText = $('#urlapi').text();
-            var $temp = $("<input>");
-            $("body").append($temp);
-            $temp.val(copyText).select();
-            document.execCommand("copy");
-            $temp.remove();
+            var button = $(this);
+            var original = button.html();
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(copyText);
+            } else {
+                var temporary = $('<input>');
+                $('body').append(temporary);
+                temporary.val(copyText).select();
+                document.execCommand('copy');
+                temporary.remove();
+            }
+
+            button.html('<i class="fas fa-check mr-1"></i> Tersalin');
+            window.setTimeout(function() {
+                button.html(original);
+            }, 1800);
         });
     </script>
 @endpush

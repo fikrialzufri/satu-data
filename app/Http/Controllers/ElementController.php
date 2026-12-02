@@ -15,11 +15,12 @@ use Excel;
 use Auth;
 use Str;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
 class ElementController extends Controller
 {
-    use CrudTrait;
+    use CrudTrait { edit as protected crudEdit; }
 
     public function __construct()
     {
@@ -66,7 +67,7 @@ class ElementController extends Controller
     public function configForm()
     {
 
-        $unit_id =  request()->get('unit_id');
+        $unit_id = $this->unitIdForCurrentUser(request()->get('unit_id'));
         $checkUnit = Unit::where('id', $unit_id)->first();
 
         if ($checkUnit) {
@@ -107,6 +108,12 @@ class ElementController extends Controller
                     'name'    => 'dokumentasi',
                     'input'    => 'textarea',
                     'alias'    => 'Dokumentasi',
+                ],
+                [
+                    'name'    => 'metadata_pdf',
+                    'input'    => 'file',
+                    'alias'    => 'Metadata (PDF)',
+                    'accept'   => 'application/pdf',
                 ],
                 [
                     'name'    => 'unit_id',
@@ -159,6 +166,12 @@ class ElementController extends Controller
                     'name'    => 'dokumentasi',
                     'input'    => 'textarea',
                     'alias'    => 'Dokumentasi',
+                ],
+                [
+                    'name'    => 'metadata_pdf',
+                    'input'    => 'file',
+                    'alias'    => 'Metadata (PDF)',
+                    'accept'   => 'application/pdf',
                 ],
             ];
         }
@@ -291,28 +304,36 @@ class ElementController extends Controller
             }
         }
         $unit_id = request()->get('unit_id');
+        $selectedUnit = null;
         if (Auth::user()) {
-            if (auth()->user()->hasRole('superadmin') || auth()->user()->hasRole('admin')) {
+            if ($this->isGlobalAdministrator()) {
 
 
                 $unit_id = request()->get('unit_id');
                 if ($unit_id) {
                     $query = $query->where('unit_id', $unit_id);
-                    $unit = Unit::find($unit_id);
-                    if ($unit) {
-                        $unit = $unit->nama;
-                        $title =  ucwords($this->route) . " - " . $unit;
+                    $selectedUnit = Unit::find($unit_id);
+                    if ($selectedUnit) {
+                        $title =  ucwords($this->route) . " - " . $selectedUnit->nama;
                     }
                 }
             } else {
                 $unit_id =  auth()->user()->id_unit;
-                $query->where('unit_id', $unit_id);
+                if ($unit_id) {
+                    $query->where('unit_id', $unit_id);
+                } else {
+                    $query->whereIn('unit_id', []);
+                }
             }
         } else {
             $unit_id =  request()->get('unit_id');
             if ($unit_id) {
                 $query->where('unit_id', $unit_id);
             }
+        }
+
+        if (!$selectedUnit && $unit_id) {
+            $selectedUnit = Unit::find($unit_id);
         }
         if ($this->sort) {
             if ($this->desc) {
@@ -344,7 +365,8 @@ class ElementController extends Controller
             'search',
             'export',
             'configHeaders',
-            'route'
+            'route',
+            'selectedUnit'
         ));
     }
 
@@ -377,7 +399,7 @@ class ElementController extends Controller
         $countColomFooter = $this->countColomFooter($count);
         // $hasValue = $this->hasValue;
 
-        $unit_id = request()->get('unit_id');
+        $unit_id = $this->unitIdForCurrentUser(request()->get('unit_id'));
         if ($unit_id) {
             $unit = Unit::find($unit_id);
             if ($unit) {
@@ -400,6 +422,10 @@ class ElementController extends Controller
 
     public function store(Request $request)
     {
+        $unitId = $this->unitIdForCurrentUser($request->input('unit_id'));
+        $this->ensureUnitAccess($unitId);
+        $request->merge(['unit_id' => $unitId]);
+
         $messages = [
             'required' => ':attribute tidak boleh kosong',
             'unique' => ':attribute tidak boleh sama'
@@ -410,6 +436,7 @@ class ElementController extends Controller
             'nama' => "required",
             'group_id' => "required",
             'unit_id' => "required",
+            'metadata_pdf' => 'nullable|file|mimes:pdf|max:10240',
         ], $messages);
 
         DB::beginTransaction();
@@ -422,14 +449,33 @@ class ElementController extends Controller
             $element->jenis_data_id = $request->jenis_data_id;
             $element->keterangan = $request->keterangan;
             $element->dokumentasi = $request->dokumentasi;
-            $element->unit_id = $request->unit_id;
+            $element->unit_id = $unitId;
             $element->save();
+
+            if ($request->hasFile('metadata_pdf')) {
+                $element->metadata_pdf = $this->storeMetadataPdf($request->file('metadata_pdf'), $element->id);
+                $element->save();
+            }
+
             DB::commit();
-            return redirect()->route('element.index', "unit_id=" . $request->unit_id)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
+            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
         } catch (\Throwable $th) {
             DB::rollback();
-            return redirect()->route('element.index', "unit_id=" . $request->unit_id)->with('message', 'Element gagal ditambah')->with('Class', 'danger');
+            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element gagal ditambah')->with('Class', 'danger');
         }
+    }
+
+    public function edit($id)
+    {
+        $element = Element::find($id);
+
+        if (!$element) {
+            abort(404);
+        }
+
+        $this->ensureUnitAccess($element->unit_id);
+
+        return $this->crudEdit($id);
     }
 
     /**
@@ -440,6 +486,17 @@ class ElementController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $unitId = $this->unitIdForCurrentUser($request->input('unit_id'));
+        $element = Element::find($id);
+
+        if (!$element) {
+            abort(404);
+        }
+
+        $this->ensureUnitAccess($element->unit_id);
+        $this->ensureUnitAccess($unitId);
+        $request->merge(['unit_id' => $unitId]);
+
         $messages = [
             'required' => ':attribute tidak boleh kosong',
             'unique' => ':attribute tidak boleh sama',
@@ -451,13 +508,13 @@ class ElementController extends Controller
             'nama' => "required",
             'group_id' => "required",
             'unit_id' => "required",
+            'metadata_pdf' => 'nullable|file|mimes:pdf|max:10240',
         ], $messages);
 
 
         DB::beginTransaction();
         try {
-            DB::commit();
-            $element = Element::find($id);
+            $oldMetadataPath = $element->metadata_pdf;
 
             $element->kode =  $request->kode;
             $element->nama = $request->nama;
@@ -465,12 +522,23 @@ class ElementController extends Controller
             $element->jenis_data_id = $request->jenis_data_id;
             $element->keterangan = $request->keterangan;
             $element->dokumentasi = $request->dokumentasi;
-            $element->unit_id = $request->unit_id;
+            $element->unit_id = $unitId;
+
+            if ($request->hasFile('metadata_pdf')) {
+                $element->metadata_pdf = $this->storeMetadataPdf($request->file('metadata_pdf'), $element->id);
+            }
+
             $element->save();
-            return redirect()->route('element.index', "unit_id=" . $request->unit_id)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
+
+            if ($request->hasFile('metadata_pdf') && $oldMetadataPath) {
+                $this->deleteMetadataPdf($oldMetadataPath);
+            }
+
+            DB::commit();
+            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
         } catch (\Throwable $th) {
             DB::rollback();
-            return redirect()->route('element.index', "unit_id=" . $request->unit_id)->with('message', 'Element gagal ditambah')->with('Class', 'danger');
+            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element gagal ditambah')->with('Class', 'danger');
         }
     }
 
@@ -483,9 +551,49 @@ class ElementController extends Controller
     public function destroy($id)
     {
         $element = Element::find($id);
+        if (!$element) {
+            return redirect()->route('element.index')->with('message', 'Element tidak ditemukan')->with('Class', 'danger');
+        }
+
+        $this->ensureUnitAccess($element->unit_id);
+
+        $metadataPath = $element->metadata_pdf;
         $element->delete();
 
+        if ($metadataPath) {
+            $this->deleteMetadataPdf($metadataPath);
+        }
+
         return redirect()->route('element.index', "unit_id=" . $element->unit_id)->with('message', 'Element berhasil dihapus')->with('Class', 'success');
+    }
+
+    public function metadata($id)
+    {
+        $element = Element::findOrFail($id);
+        $this->ensureUnitAccess($element->unit_id);
+
+        if (!$element->metadata_pdf || !Storage::disk('public')->exists($element->metadata_pdf)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('public')->path($element->metadata_pdf), [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . Str::slug($element->nama) . '-metadata.pdf"',
+        ]);
+    }
+
+    private function storeMetadataPdf($file, $elementId)
+    {
+        $filename = $elementId . '-' . Str::random(12) . '.pdf';
+
+        return $file->storeAs('metadata/elements', $filename, 'public');
+    }
+
+    private function deleteMetadataPdf($path)
+    {
+        if (Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
 
@@ -497,7 +605,7 @@ class ElementController extends Controller
         $listGroup = Group::orderBy('nama')->get();
         $listJenisData = JenisData::orderBy('nama')->get();
         $listUnit = Unit::orderBy('nama')->get();
-        $unit_id =  auth()->user()->id_unit;
+        $unit_id = $this->unitIdForCurrentUser(auth()->user()->id_unit);
         return view('element.import', compact(
             'title',
             'action',
@@ -510,6 +618,10 @@ class ElementController extends Controller
     }
     public function importpost(Request $request)
     {
+        $unit_id = $this->unitIdForCurrentUser($request->input('unit_id'));
+        $this->ensureUnitAccess($unit_id);
+        $request->merge(['unit_id' => $unit_id]);
+
         $this->validate($request, [
             'file' => 'required|mimes:xls,xlsx',
             'group_id' => 'required',
@@ -564,22 +676,15 @@ class ElementController extends Controller
 
     public function download()
     {
-        if (auth()->user()->hasRole('superadmin') || auth()->user()->hasRole('admin')) {
+        $id = $this->unitIdForCurrentUser(request()->get('unit_id'));
+        if (!$id) {
+            return redirect()->back()->with('message', 'Mohon pilih unit')->with('Class', 'danger');
+        }
 
-
-            $unit_id = request()->get('unit_id');
-            if ($unit_id) {
-                $unit = Unit::find($unit_id);
-                if ($unit) {
-                    $id = $unit->id;
-                }
-            }else{
-                // back dengan message mohon pilih unit
-                return redirect()->back()->with('message', 'Mohon pilih unit')->with('Class', 'danger');
-            }
-        } else {
-            $id =  auth()->user()->id_unit;
-            $unit = Unit::find($id);
+        $this->ensureUnitAccess($id);
+        $unit = Unit::find($id);
+        if (!$unit) {
+            return redirect()->back()->with('message', 'Unit tidak ditemukan')->with('Class', 'danger');
         }
 
         $tahun1 = request()->get('tahun1', Carbon::now()->subYears(1)->year);
@@ -598,6 +703,12 @@ class ElementController extends Controller
     public function sendckan($id)
     {
         $data = $this->model()->find($id);
+
+        if (!$data) {
+            abort(404);
+        }
+
+        $this->ensureUnitAccess($data->unit_id);
 
         $page = request()->get('page');
 
@@ -641,5 +752,32 @@ class ElementController extends Controller
     public function model()
     {
         return new Element();
+    }
+
+    private function isGlobalAdministrator(): bool
+    {
+        $user = Auth::user();
+
+        return $user && ($user->hasRole('superadmin') || $user->hasRole('admin'));
+    }
+
+    private function unitIdForCurrentUser($requestedUnitId = null)
+    {
+        if (Auth::check() && !$this->isGlobalAdministrator()) {
+            return Auth::user()->id_unit;
+        }
+
+        return $requestedUnitId;
+    }
+
+    private function ensureUnitAccess($unitId): void
+    {
+        if (!Auth::check() || $this->isGlobalAdministrator()) {
+            return;
+        }
+
+        if (!$unitId || (string) $unitId !== (string) Auth::user()->id_unit) {
+            abort(403, 'Anda hanya dapat mengakses data dari unit kerja sendiri.');
+        }
     }
 }

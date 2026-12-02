@@ -31,3 +31,4 @@
 @stack('head')
 <script src="{{ asset('js/swall.js') }}"></script>
 <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+<link rel="stylesheet" href="{{ asset('css/public.css') }}">

@@ -1,415 +1,498 @@
 @extends('template.app')
-@section('title', ucwords(str_replace([':', '_', '-', '*'], ' ', $title)))
+
+@section('title', 'Sistem Informasi Statistik Sektoral Mahakam Ulu Terintegrasi')
 
 @section('content')
-    <div class="container-fluid">
-        <div class="row">
-            <!-- page statustic chart start -->
-            <div class="col-xl-8 col-md-8">
-                <div class="col-xl-12 col-xl-12">
-                    <div class="card bg-success">
-                        <div class="card-block">
-                            <div class="row">
-                                <div class="col-2 text-center">
-                                    <img src="{{ asset('img/favicomahulu.png') }}" width="90%">
-                                </div>
-                                <div class="col d-flex align-middle">
-                                    <div class="d-inline-block">
-                                        <img src="{{ asset('img/logo-white.png') }}" width="43%" alt=""
-                                            srcset="">
-                                        <p>
-                                            <b class="text-white">Sistem Informasi Statistik Sektoral Mahakam Ulu
-                                                Terintegrasi
-                                            </b>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-                <div class="col-xl-12 col-xl-12 mb-10">
-                    <div class="owl-container">
-                        <div class="owl-carousel basic">
-
-                            @foreach ($dataJenisUnit as $item)
-                                <div class="card custom-card">
-                                    <div class="card-body">
-                                        <div class="d-flex align-items-center">
-                                            <div>
-                                                <span class="tx-13 mb-3">JENIS UNIT</span>
-                                                <h5 class="card-text"> {{ $item->total }} {{ $item->nama }}</h5>
-                                            </div>
-                                            <div class="ml-auto mt-auto" width="110%">
-                                                <button type="button" class="btn btn-icon "
-                                                    style="background-color: {{ $item->warna }}"></button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-
-                        </div>
-                    </div>
-                </div>
-                <div class="col-xl-12 col-xl-12 mb-10">
-                    <div class="owl-container">
-                        <div class="owl-carousel basic">
-
-                            @foreach ($infografikTerbaru as $infografik)
-                                <div class="card custom-card" style="cursor: pointer;"
-                                    onclick="window.location.href='{{ route('infografik.detail', $infografik->slug) }}'">
-                                    <div class="card-body p-0">
-                                        @if ($infografik->thumbnail)
-                                            <img src="{{ asset('storage/gallery/thumbnail/' . $infografik->thumbnail) }}"
-                                                class="card-img-top" alt="{{ $infografik->judul }}"
-                                                style="height: 150px; object-fit: cover; border-radius: 4px 4px 0 0;">
-                                        @else
-                                            <div class="bg-light d-flex align-items-center justify-content-center"
-                                                style="height: 150px; border-radius: 4px 4px 0 0;">
-                                                <i class="fa fa-image fa-2x text-muted"></i>
-                                            </div>
-                                        @endif
-                                        <div class="p-3">
-                                            <span class="tx-13 mb-2 text-muted">INFOGRAFIK TERBARU</span>
-                                            <h6 class="card-text mb-2" style="font-size: 0.95rem; line-height: 1.3;">
-                                                {{ Str::limit($infografik->judul, 50) }}
-                                            </h6>
-                                            @if ($infografik->kategoriInfografik && is_object($infografik->kategoriInfografik))
-                                                <span class="badge badge-primary badge-sm">
-                                                    {{ $infografik->kategoriInfografik->nama ?? 'Umum' }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-12 col-xl-12">
-                    <div class="card sale-card">
-                        <div class="card-header d-block">
-                            <h3>Element Data Yang Telah Terkumpulkan</h3>
-                            <p>Source : Dashbord Satu Data Kab. Mahakam Ulu</p>
-                        </div>
-                        <div class="card-block text-center">
-                            <div id="line_chart" style="width:100%; height:1024px;"></div>
-                        </div>
-
-                    </div>
-                </div>
-
+    <main class="public-page container-fluid">
+        <section class="public-hero mb-4">
+            <div class="public-hero-visual" aria-hidden="true">
+                <img src="{{ asset('img/bag.jpg') }}" alt="">
             </div>
-            <div class="col-xl-4 col-md-4">
-                {{-- Pengunjung CKAN --}}
-                <div class="card card-box">
-                    <div class="card-header d-block">
-                        <h6 class="mb-2">
-                            <b>Pengunjung CKAN</b>
-                        </h6>
-                        <span>Ringkasan kunjungan CKAN berdasarkan periode</span>
-                    </div>
-                    <div class="card-body p-4">
-                        @php
-                            $ckanPeriodLabels = [
-                                'daily' => 'Per Hari',
-                                'monthly' => 'Per Bulan',
-                                'yearly' => 'Per Tahun',
-                            ];
-                        @endphp
-                        @foreach ($ckanPeriodLabels as $key => $label)
-                            @php
-                                $totalCount = $ckanVisitorTotals[$key] ?? 0;
-                                $latestDate = optional($ckanVisitors[$key] ?? null)->max('period_date');
-                            @endphp
-                            <div class="ckan-section mb-3 p-3 rounded border">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <h6 class="mb-0 text-muted">{{ $label }}</h6>
-                                    <h3 class="mb-0 text-success">
-                                        {{ number_format($totalCount) }}
-                                    </h3>
-                                </div>
-                                <small class="text-muted">
-                                    Terakhir diperbarui:
-                                    @if ($latestDate)
-                                        {{ tanggal_indonesia($latestDate) }}
-                                    @else
-                                        -
-                                    @endif
-                                </small>
-                            </div>
-                        @endforeach
-                    </div>
+            <div class="public-hero-content">
+                <div class="public-eyebrow">
+                    <span class="public-hero-brand-mark">
+                        <img src="{{ asset('img/favicomahulu.png') }}" alt="Logo Kabupaten Mahakam Ulu">
+                    </span>
+                    <strong class="public-hero-brand-name">SISMUT</strong>
                 </div>
-                <div class="card card-box">
-                    <div class="card-header d-block">
-                        <h6>
-                            <b>
-                                RECENT TRANSCATIONS
-                            </b>
-                        </h6>
-                        <span>Projects where development work is on completion</span>
-
-
+                <h1>Sistem Informasi Statistik Sektoral Mahakam Ulu Terintegrasi</h1>
+                <p>
+                    Temukan statistik sektoral, informasi unit kerja, dan infografik Kabupaten Mahakam Ulu dalam satu ruang
+                    data yang mudah dijelajahi.
+                </p>
+                <form action="{{ route('search') }}" method="GET" class="public-search-form">
+                    <div class="public-search-input">
+                        <i class="fas fa-search"></i>
+                        <input type="search" name="q" placeholder="Cari data, urusan, unit, atau infografik..."
+                            aria-label="Cari data">
                     </div>
-                    <div class="card-body p-4">
-                        <div class="row align-items-center">
-                            <div class="table-responsive">
-                                <table class="table">
-                                    @foreach ($dataUnit as $item)
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-middle">
-                                                    <div class="d-inline-block">
-                                                        <h6 class="mb-1">{{ $item->nama }}</h6>
-                                                        <p class="mb-0 tx-13 text-muted">{{ $item->total_element }} Element
-                                                            Kategori </p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="text-right">
-                                                <div class="d-inline-block">
-                                                    <h6 class="mb-2 tx-15 font-weight-semibold">
-                                                        {{ format_uang($item->nilai_terakhir) }}</h6>
-                                                    <p class="mb-0 tx-11 text-muted">
-                                                        {{ tanggal_indonesia_waktu($item->updated_at) }}</p>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
+                    <button type="submit" class="btn public-btn-primary">
+                        <i class="fas fa-search mr-2" aria-hidden="true"></i> Mulai mencari
+                    </button>
+                </form>
+                <div class="public-hero-actions mt-3">
+                    <a href="{{ route('infografik.index') }}" class="btn public-btn-light">
+                        <i class="fas fa-chart-pie mr-1"></i> Lihat infografik
+                    </a>
+                    <a href="{{ route('element.index') }}" class="btn public-btn-light">
+                        <i class="fas fa-database mr-1"></i> Jelajahi elemen data
+                    </a>
                 </div>
             </div>
+            <div class="public-hero-stat d-none d-md-block">
+                <span>Elemen data tersedia</span>
+                <strong>{{ number_format($totalElement, 0, ',', '.') }}</strong>
+                <small><i class="fas fa-arrow-up mr-1"></i> Terhubung lintas sektor</small>
+            </div>
+        </section>
 
+        @if ($imageBanner != '')
+            <section class="public-banner-card mb-4">
+                <div class="public-card-heading mb-3">
+                    <div>
+                        <p class="public-section-kicker mb-1">Informasi terbaru</p>
+                        <h3>Pengumuman dan informasi publik</h3>
+                    </div>
+                    <span class="public-stat-icon"><i class="fas fa-bullhorn"></i></span>
+                </div>
+                <div class="public-banner-media">
+                    <img src="{{ asset('storage/banner/' . $imageBanner) }}" alt="Informasi publik Mahakam Ulu">
+                </div>
+            </section>
+        @endif
 
-        </div>
-    </div>
-    @if ($imageBanner != '')
-        <div class="modal fade transparent-modal" id="transparentModal" tabindex="-1" role="dialog"
-            aria-labelledby="transparentModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
-                <div class="modal-content-iklan">
-                    <div class="modal-header-iklan text-right">
-                        <button type="button" class="btn btn-light rounded-pill text-right" data-dismiss="modal"
-                            aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
+        <section class="row mb-4">
+            <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
+                <a href="{{ route('data-dasar.unit.index') }}" class="public-stat-card public-stat-link public-stat-card-unit h-100"
+                    aria-label="Lihat data berdasarkan unit kerja">
+                    <div class="public-stat-icon"><i class="fas fa-building"></i></div>
+                    <div class="public-stat-card-copy">
+                        <span>Unit kerja</span>
+                        <strong>{{ number_format($totalUnit, 0, ',', '.') }}</strong>
+                        <small>penyedia data</small>
+                        <em>Lihat detail <i class="fas fa-arrow-right ml-1"></i></em>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
+                <a href="{{ route('element.index') }}" class="public-stat-card public-stat-link public-stat-card-element h-100"
+                    aria-label="Lihat seluruh element data">
+                    <div class="public-stat-icon"><i class="fas fa-database"></i></div>
+                    <div class="public-stat-card-copy">
+                        <span>Elemen data</span>
+                        <strong>{{ number_format($totalElement, 0, ',', '.') }}</strong>
+                        <small>indikator sektoral</small>
+                        <em>Lihat detail <i class="fas fa-arrow-right ml-1"></i></em>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-3 col-sm-6 mb-3 mb-sm-0">
+                <a href="{{ route('infografik.index') }}" class="public-stat-card public-stat-link public-stat-card-infographic h-100"
+                    aria-label="Lihat seluruh infografik">
+                    <div class="public-stat-icon"><i class="fas fa-chart-pie"></i></div>
+                    <div class="public-stat-card-copy">
+                        <span>Infografik</span>
+                        <strong>{{ number_format($totalInfografik, 0, ',', '.') }}</strong>
+                        <small>insight visual</small>
+                        <em>Lihat detail <i class="fas fa-arrow-right ml-1"></i></em>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-3 col-sm-6">
+                <a href="{{ route('data-dasar.urusan.index') }}" class="public-stat-card public-stat-link public-stat-card-urusan h-100"
+                    aria-label="Lihat daftar urusan">
+                    <div class="public-stat-icon"><i class="fas fa-layer-group"></i></div>
+                    <div class="public-stat-card-copy">
+                        <span>Urusan</span>
+                        <strong>{{ number_format($dataGroup->count(), 0, ',', '.') }}</strong>
+                        <small>kategori data sektoral</small>
+                        <em>Lihat daftar <i class="fas fa-arrow-right ml-1"></i></em>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        @php
+            $grafikGroupForChart = count($grafikGroup) > 0
+                ? $grafikGroup
+                : [['country' => 'Belum ada data', 'visits' => 0]];
+        @endphp
+
+        <section class="row public-home-top-grid mb-4">
+            <div class="col-lg-8 mb-4 mb-lg-0">
+                <section class="public-directory-section" id="data-directory">
+            <div class="d-flex align-items-end justify-content-between mb-3">
+                <div>
+                    <p class="public-section-kicker mb-1">Peta ekosistem data</p>
+                    <h2 class="public-section-title mb-0">Jelajahi data dasar</h2>
+                </div>
+            </div>
+            <div class="public-directory-tabs" role="tablist" aria-label="Pilih direktori data">
+                <button type="button" class="public-directory-tab active" data-directory-tab="urusan" role="tab" aria-selected="true">
+                    <i class="fas fa-layer-group mr-2"></i> Urusan
+                </button>
+                <button type="button" class="public-directory-tab" data-directory-tab="unit" role="tab" aria-selected="false">
+                    <i class="fas fa-building mr-2"></i> Unit kerja
+                </button>
+            </div>
+
+            <div class="public-directory-panel active" id="data-directory-urusan" data-directory-panel="urusan" role="tabpanel">
+                <div class="public-directory-toolbar">
+                    <div class="public-directory-filter">
+                        <label for="filter-urusan"><i class="fas fa-search"></i></label>
+                        <input type="search" id="filter-urusan" data-directory-filter="urusan"
+                            placeholder="Ketik untuk mencari urusan..." autocomplete="off">
+                    </div>
+                    @if ($dataGroup->count() > 8)
+                        <button type="button" class="public-directory-toggle" data-directory-toggle="urusan">
+                            <span>Lihat semua</span> <i class="fas fa-arrow-right ml-1"></i>
                         </button>
-                    </div>
-                    <div class="modal-body">
-                        <!-- Replace the image source with your desired image -->
-                        <img src=" {{ asset('storage/banner/' . $imageBanner) }}" alt="Modal Image" class="img-fluid">
+                    @endif
+                </div>
+                <div class="row public-directory-items" data-directory-list="urusan">
+                    @forelse ($dataGroup as $index => $item)
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="public-directory-item" data-directory-item
+                                data-search-text="{{ strtolower($item->nama . ' ' . $item->slug) }}"
+                                @if ($index >= 8) style="display: none;" @endif>
+                                <a href="{{ route('data-dasar.jenis-data', $item->id) }}"
+                                    class="public-data-type public-directory-card" style="background: {{ $item->warna ?: '#0f766e' }};">
+                                    <span class="public-directory-card-logo" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                                    <small>{{ $item->public_element_count }} element data</small>
+                                    <strong>{{ $item->nama }}</strong>
+                                    <span>Lihat data dasar <i class="fas fa-arrow-right ml-1"></i></span>
+                                </a>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="col-12"><div class="public-empty-state py-4"><p>Belum ada urusan tersedia.</p></div></div>
+                    @endforelse
+                    <div class="col-12 public-directory-filter-empty" data-directory-empty style="display: none;">
+                        <div class="public-empty-state py-4"><p>Urusan yang dicari belum ditemukan.</p></div>
                     </div>
                 </div>
             </div>
-        </div>
-    @endif
 
-@stop
+            <div class="public-directory-panel" id="data-directory-unit" data-directory-panel="unit" role="tabpanel" hidden>
+                <div class="public-directory-toolbar">
+                    <div class="public-directory-filter">
+                        <label for="filter-unit"><i class="fas fa-search"></i></label>
+                        <input type="search" id="filter-unit" data-directory-filter="unit"
+                            placeholder="Ketik untuk mencari unit kerja..." autocomplete="off">
+                    </div>
+                    @if ($dataUnitAll->count() > 8)
+                        <button type="button" class="public-directory-toggle" data-directory-toggle="unit">
+                            <span>Lihat semua</span> <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    @endif
+                </div>
+                <div class="row public-directory-items" data-directory-list="unit">
+                    @forelse ($dataUnitAll as $index => $item)
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="public-directory-item" data-directory-item
+                                data-search-text="{{ strtolower($item->nama . ' ' . $item->nama_singkat . ' ' . $item->jenis_unit) }}"
+                                @if ($index >= 8) style="display: none;" @endif>
+                                <a href="{{ route('data-dasar.unit', $item->id) }}"
+                                    class="public-data-type public-directory-card public-unit-directory-card"
+                                    style="background: {{ $item->jenis_unit_warna ?: '#0f766e' }};">
+                                    <span class="public-directory-card-logo">
+                                        @if ($item->logo)
+                                            <img src="{{ asset('storage/unit/thumbnail/' . $item->logo) }}"
+                                                alt="Logo {{ $item->nama_singkat ?: $item->nama }}" loading="lazy">
+                                        @else
+                                            <img src="{{ asset('img/favicomahulu.png') }}"
+                                                alt="Logo SISMUT" loading="lazy">
+                                        @endif
+                                    </span>
+                                    <small>{{ $item->has_element_count }} element data</small>
+                                    <strong>{{ $item->nama_singkat ?: $item->nama }}</strong>
+                                    <span>{{ $item->nama }} <i class="fas fa-arrow-right ml-1"></i></span>
+                                </a>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="col-12"><div class="public-empty-state py-4"><p>Belum ada unit kerja tersedia.</p></div></div>
+                    @endforelse
+                    <div class="col-12 public-directory-filter-empty" data-directory-empty style="display: none;">
+                        <div class="public-empty-state py-4"><p>Unit kerja yang dicari belum ditemukan.</p></div>
+                    </div>
+                </div>
+            </div>
+                </section>
+            </div>
+            <div class="col-lg-4">
+                <section class="public-content-card public-recent-card h-100">
+                    <div class="public-card-heading">
+                        <div>
+                            <h3>RECENT TRANSACTIONS</h3>
+                            <p>Unit kerja yang terakhir memperbarui data.</p>
+                        </div>
+                        <span class="public-stat-icon"><i class="fas fa-history"></i></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table public-table">
+                            <tbody>
+                                @forelse ($dataUnit as $item)
+                                    <tr>
+                                        <td>{{ $item->nama }}</td>
+                                        <td>{{ $item->total_element }} element data</td>
+                                        <td>{{ format_uang($item->nilai_terakhir) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td>Belum ada unit kerja.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <a href="{{ route('element.index') }}" class="public-section-link public-recent-link">
+                        Jelajahi unit <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </section>
+            </div>
+        </section>
 
-@push('chart')
-@endpush
-@push('style')
-    <style>
-        .logox {
-            height: 10px;
-            top: 0;
-        }
+        <section class="mb-4">
+            <div class="public-content-card mb-4">
+                <div class="public-card-heading">
+                    <div>
+                        <h3>Element data yang terkumpulkan</h3>
+                        <p>Ringkasan nilai data menurut urusan pada tahun {{ $tahunGrafik }}.</p>
+                    </div>
+                    <span class="public-stat-icon"><i class="fas fa-chart-line"></i></span>
+                </div>
+                <div class="public-chart-shell public-chart-shell-element">
+                    <div id="line_chart"></div>
+                </div>
+            </div>
 
-        .card[style*="cursor: pointer"] {
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+            <div class="public-content-card">
+                <div class="public-card-heading">
+                    <div>
+                        <h3>Aktivitas CKAN</h3>
+                        <p>Perbandingan kunjungan dataset berdasarkan periode.</p>
+                    </div>
+                    <span class="public-stat-icon"><i class="fas fa-globe-asia"></i></span>
+                </div>
+                <div class="public-chart-shell public-chart-shell-ckan">
+                    <div id="ckan_chart"></div>
+                </div>
+                <div class="public-chart-note">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Total kunjungan dihitung dari seluruh data yang tercatat di CKAN.
+                </div>
+            </div>
+        </section>
 
-        .card[style*="cursor: pointer"]:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
+        <section class="mb-4">
+            <div class="d-flex align-items-end justify-content-between mb-3">
+                <div>
+                    <p class="public-section-kicker mb-1">Insight terbaru</p>
+                    <h2 class="public-section-title mb-0">Infografik pilihan</h2>
+                </div>
+                <a href="{{ route('infografik.index') }}" class="public-section-link">Buka galeri <i class="fas fa-arrow-right ml-1"></i></a>
+            </div>
+            <div class="row">
+                @forelse ($infografikTerbaru as $infografik)
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <a href="{{ route('infografik.detail', $infografik->slug) }}" class="public-infographic-card">
+                            @if ($infografik->thumbnail)
+                                <img src="{{ asset('storage/gallery/' . $infografik->thumbnail) }}"
+                                    class="public-infographic-image" alt="{{ $infografik->judul }}">
+                            @else
+                                <div class="public-infographic-image d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-image fa-2x text-muted"></i>
+                                </div>
+                            @endif
+                            <div class="public-infographic-body">
+                                <small>{{ $infografik->kategoriInfografik ?: 'Umum' }}</small>
+                                <h4>{{ Str::limit($infografik->judul, 65) }}</h4>
+                            </div>
+                        </a>
+                    </div>
+                @empty
+                    <div class="col-12"><div class="public-empty-state py-4"><p>Belum ada infografik terbaru.</p></div></div>
+                @endforelse
+            </div>
+        </section>
 
-        @media (max-width: 500px) {
-            #perda {
-                height: 52px;
-            }
-        }
+    </main>
 
-        .modal {
-            text-align: center;
-        }
+@endsection
 
-        @media screen and (min-width: 768px) {
-            .modal:before {
-                display: inline-block;
-                vertical-align: middle;
-                content: " ";
-                position: absolute;
-                height: 100%;
-
-            }
-        }
-
-        .modal-dialog {
-            display: inline-block;
-            text-align: left;
-            vertical-align: middle;
-            top: 50%;
-        }
-
-        .transparent-modal .modal-content-iklan {
-            background: transparent !important;
-            border: none;
-        }
-
-        .transparent-modal .modal-dialog {
-            max-width: 80%;
-            margin: 1.75rem auto;
-        }
-
-        .transparent-modal .modal-header-iklan {
-            border: none;
-        }
-
-
-        .transparent-modal .close:hover {
-            background-color: #ccc;
-        }
-
-        /* modal body iklan center img */
-        .transparent-modal .modal-body-iklan {
-            padding: 0;
-        }
-
-        .modal-body-iklan img {
-            width: 10%;
-        }
-
-        .kategori_infografik-nav {
-            margin-bottom: 0;
-        }
-
-        .kategori_infografik-nav .nav-item {
-            margin-bottom: 0;
-            width: auto;
-        }
-
-        .kategori_infografik-nav .nav-link {
-            white-space: nowrap;
-            padding: 0.75rem 1rem;
-            border: none;
-            border-bottom: 2px solid transparent;
-            display: block;
-        }
-
-        .kategori_infografik-nav .nav-link:hover {
-            border-bottom-color: #dee2e6;
-        }
-
-        .kategori_infografik-nav .nav-link.active {
-            border-bottom-color: #007bff;
-            color: #007bff;
-            background-color: transparent;
-        }
-
-        .owl-container .kategori_infografik-nav {
-            border-bottom: 1px solid #dee2e6;
-        }
-    </style>
-    <link rel="stylesheet" href="http://radmin.test/plugins/owl.carousel/dist/assets/owl.carousel.min.css">
-    <link rel="stylesheet" href="http://radmin.test/plugins/owl.carousel/dist/assets/owl.theme.default.min.css">
-@endpush
 @push('script')
-    <script src="{{ asset('plugins/owl.carousel/dist/owl.carousel.min.js') }}"></script>
     <script src="{{ asset('plugins/amcharts/amcharts.js') }}"></script>
     <script src="{{ asset('plugins/amcharts/serial.js') }}"></script>
     <script src="{{ asset('plugins/amcharts/themes/light.js') }}"></script>
     <script>
-        let grafikGroup = @json($grafikGroup);
-        var chart = AmCharts.makeChart("line_chart", {
-            "type": "serial",
-            "dataProvider": grafikGroup,
-            "categoryField": "country",
-            "graphs": [{
-                "valueField": "visits",
-                "type": "line",
-                "labelText": "[[value]]",
-                "labelOffset": 4,
-                "bullet": "round",
-                "lineColor": "#28a745",
-                "balloonText": "[[category]]: <b>[[value]]</b>"
-            }],
-            "categoryAxis": {
-                // ... other category axis settings
-                "labelRotation": 80,
-                "autoGridCount": false,
-                "gridCount": grafikGroup.length,
-            },
+        var grafikGroup = @json($grafikGroupForChart);
+        var ckanChartData = @json($ckanChartData);
+
+        function activateDirectoryTab(activeKey, shouldScroll) {
+            var activePanel = null;
+
+            document.querySelectorAll('[data-directory-tab]').forEach(function(tab) {
+                var isActive = tab.getAttribute('data-directory-tab') === activeKey;
+                tab.classList.toggle('active', isActive);
+                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            document.querySelectorAll('[data-directory-panel]').forEach(function(panel) {
+                var isActive = panel.getAttribute('data-directory-panel') === activeKey;
+                panel.classList.toggle('active', isActive);
+                panel.hidden = !isActive;
+                if (isActive) {
+                    activePanel = panel;
+                }
+            });
+
+            if (shouldScroll && activePanel) {
+                window.setTimeout(function() {
+                    activePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 50);
+            }
+        }
+
+        document.querySelectorAll('[data-directory-tab]').forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                activateDirectoryTab(tab.getAttribute('data-directory-tab'), false);
+            });
         });
 
-        $(document).ready(function() {
-            $().owlCarousel && ($(".owl-carousel.basic").length > 0 && $(".owl-carousel.basic").owlCarousel({
-                margin: 10,
-                stagePadding: 15,
-                loop: true,
-                autoplay: true,
-                dotsContainer: $(".owl-carousel.basic").parents(".owl-container").find(
-                    ".slider-dot-container"),
-                responsive: {
-                    0: {
-                        items: 1
-                    },
-                    600: {
-                        items: 2
-                    },
-                    1000: {
-                        items: 3
+        var directoryHash = window.location.hash;
+        if (directoryHash === '#data-directory-unit') {
+            activateDirectoryTab('unit', true);
+        } else if (directoryHash === '#data-directory-urusan') {
+            activateDirectoryTab('urusan', true);
+        }
+
+        document.querySelectorAll('[data-directory-filter]').forEach(function(input) {
+            var panel = input.closest('[data-directory-panel]');
+            var items = Array.prototype.slice.call(panel.querySelectorAll('[data-directory-item]'));
+            var toggle = panel.querySelector('[data-directory-toggle]');
+            var emptyState = panel.querySelector('[data-directory-empty]');
+            var expanded = false;
+
+            function renderDirectory() {
+                var keyword = input.value.trim().toLowerCase();
+                var visibleCount = 0;
+
+                items.forEach(function(item, index) {
+                    var matches = !keyword || (item.getAttribute('data-search-text') || '').indexOf(keyword) !== -1;
+                    var shouldShow = keyword ? matches : (expanded || index < 8);
+
+                    item.style.display = shouldShow ? '' : 'none';
+                    item.parentElement.style.display = shouldShow ? '' : 'none';
+                    if (shouldShow) {
+                        visibleCount++;
                     }
+                });
+
+                if (emptyState) {
+                    emptyState.style.display = items.length > 0 && visibleCount === 0 ? '' : 'none';
                 }
-            }).data("owl.carousel").onResize(), $(".owl-carousel.kategori_infografik-nav").length > 0 && $(
-                ".owl-carousel.kategori_infografik-nav").owlCarousel({
-                margin: 5,
-                stagePadding: 10,
-                loop: false,
-                autoplay: false,
-                dots: false,
-                nav: false,
-                responsive: {
-                    0: {
-                        items: 2
-                    },
-                    600: {
-                        items: 4
-                    },
-                    1000: {
-                        items: 6
-                    }
+
+                if (toggle) {
+                    toggle.style.display = keyword ? 'none' : '';
+                    toggle.querySelector('span').textContent = expanded ? 'Sembunyikan' : 'Lihat semua';
+                    toggle.querySelector('i').className = expanded ? 'fas fa-arrow-up ml-1' : 'fas fa-arrow-right ml-1';
                 }
-            }).data("owl.carousel").onResize(), $(".owl-carousel.single").length > 0 && $(
-                ".owl-carousel.single").owlCarousel({
-                margin: 30,
-                items: 1,
-                loop: !0,
-                stagePadding: 15,
-                dotsContainer: $(".owl-carousel.single").parents(".owl-container").find(
-                    ".slider-dot-container")
-            }).data("owl.carousel").onResize(), $(".owl-dot").click(function() {
-                $($(this).parents(".owl-container").find(".owl-carousel")).owlCarousel().trigger(
-                    "to.owl.carousel", [$(this).index(), 300])
-            }), $(".owl-prev").click(function(e) {
-                e.preventDefault(), $($(this).parents(".owl-container").find(".owl-carousel"))
-                    .owlCarousel().trigger("prev.owl.carousel", [300])
-            }), $(".owl-next").click(function(e) {
-                e.preventDefault(), $($(this).parents(".owl-container").find(".owl-carousel"))
-                    .owlCarousel().trigger("next.owl.carousel", [300])
-            }));
+            }
+
+            input.addEventListener('input', renderDirectory);
+            if (toggle) {
+                toggle.addEventListener('click', function() {
+                    expanded = !expanded;
+                    renderDirectory();
+                });
+            }
+            renderDirectory();
         });
 
-        $(window).on('load', function() {
-            $('#transparentModal').modal('show');
-        });
+        if (document.getElementById('line_chart')) {
+            AmCharts.makeChart('line_chart', {
+                type: 'serial',
+                dataProvider: grafikGroup,
+                categoryField: 'country',
+                rotate: true,
+                startDuration: .7,
+                fontFamily: 'Nunito Sans',
+                graphs: [{
+                    valueField: 'visits',
+                    type: 'column',
+                    fillAlphas: .9,
+                    lineAlpha: 0,
+                    fillColors: '#0f766e',
+                    balloonText: '<b>[[category]]</b><br>Nilai: <b>[[value]]</b>'
+                }],
+                categoryAxis: {
+                    gridAlpha: 0,
+                    axisAlpha: 0,
+                    tickLength: 0,
+                    fontSize: 11,
+                    color: '#536b65'
+                },
+                valueAxes: [{
+                    gridAlpha: .08,
+                    axisAlpha: 0,
+                    minimum: 0,
+                    position: 'top',
+                    fontSize: 10,
+                    color: '#8a9d97'
+                }],
+                chartCursor: {
+                    cursorAlpha: 0,
+                    zoomable: false,
+                    categoryBalloonEnabled: false
+                },
+                marginTop: 8,
+                marginRight: 30,
+                marginLeft: 4,
+                marginBottom: 8
+            });
+        }
+
+        if (document.getElementById('ckan_chart')) {
+            AmCharts.makeChart('ckan_chart', {
+                type: 'serial',
+                dataProvider: ckanChartData,
+                categoryField: 'period',
+                startDuration: .7,
+                fontFamily: 'Nunito Sans',
+                graphs: [{
+                    valueField: 'visitors',
+                    type: 'column',
+                    fillAlphas: .92,
+                    lineAlpha: 0,
+                    fillColors: '#f59e0b',
+                    columnWidth: .55,
+                    labelText: '[[value]]',
+                    labelPosition: 'top',
+                    balloonText: '<b>[[category]]</b><br>Kunjungan: <b>[[value]]</b>'
+                }],
+                categoryAxis: {
+                    gridAlpha: 0,
+                    axisAlpha: 0,
+                    tickLength: 0,
+                    fontSize: 11,
+                    color: '#536b65'
+                },
+                valueAxes: [{
+                    gridAlpha: .08,
+                    axisAlpha: 0,
+                    minimum: 0,
+                    fontSize: 10,
+                    color: '#8a9d97'
+                }],
+                chartCursor: {
+                    cursorAlpha: 0,
+                    zoomable: false
+                },
+                marginTop: 22,
+                marginRight: 6,
+                marginLeft: 6,
+                marginBottom: 12
+            });
+        }
+
     </script>
 @endpush

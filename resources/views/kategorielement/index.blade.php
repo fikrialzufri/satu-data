@@ -1,368 +1,358 @@
 @extends('template.app')
-@section('title', ucwords(str_replace([':', '_', '-', '*'], ' ', $title)))
+
+@section('title', $title)
+
 @section('content')
+    @php
+        $heroColor = $heroUnit && $heroUnit->jenis_unit_warna
+            ? $heroUnit->jenis_unit_warna
+            : '#0f766e';
+        $heroLogo = $heroUnit && $heroUnit->logo
+            ? asset('storage/unit/thumbnail/' . $heroUnit->logo)
+            : null;
+        $rangeLabel = $subtahun . '–' . $tahun;
+        $tableColumnCount = count($listtahun) + 7;
+    @endphp
 
-    <div class="container-fluid">
-        <!-- Small boxes (Stat box) -->
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <!-- /.card-header -->
-                    <div class="card-body bg-success ">
-                        <div class="d-block">
-
-                            <div class="">
-                                <b>
-                                    URL
-                                </b>
-                                <br>
-                                <code id="urlapi">{{ $url }}</code>
-                                <br>
-                                <button class="btn btn-xs btn-dark" id="buttonCopy" data-toggle="tooltip" type="button"
-                                    data-original-title="Copy to clipboard"><i class="fa fa-copy"></i>
-                                    Copy API Url</button>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /.card-body -->
+    <main class="public-page element-detail-page container-fluid">
+        <section class="element-detail-hero public-context-hero mb-4" style="--hero-color: {{ $heroColor }};">
+            <div class="public-context-hero-background" aria-hidden="true">
+                <img src="{{ asset('img/bag.jpg') }}" alt="">
+            </div>
+            <div class="element-detail-hero-content">
+                <div class="public-eyebrow public-context-hero-brand">
+                    <span class="public-context-hero-mark">
+                        @if ($heroLogo)
+                            <img src="{{ $heroLogo }}" alt="Logo {{ $heroUnit->nama_singkat ?: $heroUnit->nama }}">
+                        @else
+                            <i class="fas fa-database" aria-hidden="true"></i>
+                        @endif
+                    </span>
+                    <span>Detail element data</span>
+                </div>
+                <h1>{{ $title ?: 'Element data' }}</h1>
+                <p>Rangkaian indikator sektoral yang disediakan oleh unit kerja untuk mendukung keterbukaan data Mahakam Ulu.</p>
+                <div class="element-detail-meta">
+                    <span><i class="fas fa-building mr-2"></i>{{ $nama_unit ?: 'Unit belum ditentukan' }}</span>
+                    <span><i class="fas fa-layer-group mr-2"></i>{{ $totaldata }} indikator</span>
+                    <span><i class="fas fa-calendar-alt mr-2"></i>{{ $rangeLabel }}</span>
                 </div>
             </div>
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between">
-                        <div class="card-title d-block">
-                            <h3>
-                                TABLE DATA ELEMENT
-                            </h3>
-                            <p class="font-weight-light">Terdapat {{$totaldata}} Data Element.</p>
-                        </div>
-                        <form action="" role="form" id="form" enctype="multipart/form-data">
-                            <input type="hidden" name="element_id" value="{{ $element_id }}">
-                            <div class="row">
-                                <div class="col-12">
-                                    <div class="input-group">
-                                        <input type="text" class="form-control" placeholder="Tahun" id="subtahun"
-                                            value="{{ $subtahun }}" name="subtahun">
-                                        <span class="input-group-append">
-                                            <label class="input-group-text">
-                                                s/d
-                                            </label>
-                                        </span>
-                                        <input type="text" class="form-control" placeholder="Tahun" id="tahun"
-                                            value="{{ $tahun }}" name="tahun">
-                                        <span class="input-group-append">
-                                            <button class="btn btn-danger">
-                                                <i class="fa fa-search"></i>
-                                            </button>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <!-- /.card-header -->
-                    <div class="card-body">
-                        <table class="table table-bordered" id="example">
-                            <thead>
-                                <tr>
-                                    <th width="1%" class="text-center">No</th>
-                                    <th width="5%" class="text-center">Kode</th>
-                                    <th class="text-center">Element Data</th>
-                                    <th class="text-center">Satuan</th>
-                                    <th class="text-center" colspan="{{ count($listtahun) }}">Realisasi Pencapaian</th>
-                                    <th class="text-center">Group</th>
-                                    <th class="text-center">Jenis</th>
-                                    <th class="text-center" width="5%">Chart</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <th colspan="4">
+            <div class="element-detail-hero-icon"><i class="fas fa-chart-area"></i></div>
+        </section>
 
-                                        Kelompok Data : {{ $title }}
-                                    </th>
-                                    {{-- loop list tahun --}}
-                                    @foreach ($listtahun as $item)
-                                        <th class="text-center bg-success">
-                                            {{ $item }}
-                                        </th>
-                                    @endforeach
-                                </tr>
-                                @forelse ($data as $index => $item)
-                                    <tr>
-                                        <td class="text-center">
-                                            {{ $index + 1 }}
-                                        </td>
-                                        <td>{{ $item->kode }}</td>
-                                        <td>{{ ucfirst($item->nama) }}</td>
-                                        <td>{{ $item->satuan }}</td>
-                                        @foreach ($listtahun as $li)
-                                            <td style="background-color: {{$item->hasLegendaWarna($li)}}" class="text-center">
-                                                
-                                                {{ format_uang($item->hasSubElementTahun($li)) }}
-                                            </td>
-                                        @endforeach
-                                        <td>
-                                            {{ $item->group }}
-                                        </td>
-                                        <td>
-                                            {{ $item->jenis }}
-                                        </td>
-                                        <td>
+        <section class="element-api-card mb-4">
+            <div class="element-api-heading">
+                <span class="element-api-icon"><i class="fas fa-code"></i></span>
+                <div>
+                    <span class="public-section-kicker">Akses data</span>
+                    <h2>Gunakan data melalui API</h2>
+                    <p>Endpoint ini dapat digunakan untuk integrasi aplikasi dan analisis lanjutan.</p>
+                </div>
+            </div>
+            <div class="element-api-action">
+                <code id="urlapi">{{ $url }}</code>
+                <button class="btn element-copy-button" id="buttonCopy" data-toggle="tooltip" type="button"
+                    title="Salin URL API"><i class="fas fa-copy mr-1"></i> Salin URL</button>
+            </div>
+        </section>
 
-                                            <button class="btn btn-success btn-sm text-center chartjenis"
-                                                data-id="{{ $item->id }}" data-nama="{{ $item->nama }}"
-                                                data-toggle="tooltip" data-placement="top" title="Chart"><i
-                                                    class="ik ik-bar-chart-2"></i></button>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="10">Data
-                                            {{ ucwords(str_replace([':', '_', '-', '*'], ' ', $title)) }} tidak ada</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+        <section class="element-table-card mb-4">
+            <div class="element-table-heading">
+                <div>
+                    <span class="public-section-kicker">Kumpulan indikator</span>
+                    <h2>Data element</h2>
+                    <p>{{ $totaldata }} indikator tersedia untuk periode yang dipilih.</p>
+                </div>
+                <form action="{{ url()->current() }}" method="GET" class="element-filter-form" id="form">
+                    <input type="hidden" name="element_id" value="{{ $element_id }}">
+                    <label>
+                        <span>Mulai</span>
+                        <input type="text" class="form-control" id="subtahun" value="{{ $subtahun }}" name="subtahun"
+                            inputmode="numeric" autocomplete="off">
+                    </label>
+                    <span class="element-filter-separator">s/d</span>
+                    <label>
+                        <span>Akhir</span>
+                        <input type="text" class="form-control" id="tahun" value="{{ $tahun }}" name="tahun"
+                            inputmode="numeric" autocomplete="off">
+                    </label>
+                    <button class="btn element-filter-button" type="submit" title="Terapkan periode">
+                        <i class="fas fa-filter"></i><span>Terapkan</span>
+                    </button>
+                </form>
+            </div>
 
-                        <br>
-                        <div class="d-block">
-                            <div class="mb-10">
-                                <b>
-                                    UNIT PENGENTRI : {{ $nama_unit }}
-                                </b>
-                                <br>
-                            </div>
-                            <div class="">
-                                <b>
-                                    Keterangan Element
-                                </b>
-                                <br>
-                                <p>
-                                    {{ $keterangan }}
-                                </p>
-                            </div>
-                            <div class="">
-                                <b>
-                                    Dokumentasi Element
-                                </b>
-                                <br>
-                                <p>
-                                    {{ $dokumentasi }}
-                                </p>
-                            </div>
-                        </div>
-                        <hr>
-                        <div class="row">
-                            @foreach ($listLegenda as $legenda)
-                                <div class="col-4">
-                                    <div class="card custom-card">
-                                        <div class="card-body" style="border-left : 5px solid {{ $legenda->warna }}">
-                                            <div class="d-flex align-items-center">
-                                                <div class="d-blok">
-                                                    <h5 class="card-text"> {{ $legenda->nama }}</h5>
-                                                    <p>Keterangan : {{ $legenda->keterangan }}</p>
-                                                </div>
-                                                <div class="ml-auto mt-auto" width="110%">
-                                                    <button type="button" class="btn btn-icon "
-                                                        style="background-color: {{ $legenda->warna }}"></button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+            <div class="element-table-wrap">
+                <table class="element-data-table" id="example">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="text-center element-col-number">No</th>
+                            <th rowspan="2" class="element-col-code">Kode</th>
+                            <th rowspan="2" class="element-col-name">Element data</th>
+                            <th rowspan="2">Satuan</th>
+                            <th colspan="{{ count($listtahun) }}" class="text-center element-year-title">Realisasi pencapaian</th>
+                            <th rowspan="2">Urusan</th>
+                            <th rowspan="2">Jenis</th>
+                            <th rowspan="2" class="text-center element-col-action">Grafik</th>
+                        </tr>
+                        <tr class="element-year-row">
+                            @foreach ($listtahun as $item)
+                                <th class="text-center">{{ $item }}</th>
                             @endforeach
-                        </div>
-                        <hr>
-                        <p>
-                            Legenda adalah keterangan tambahan yang menjelasakan unsur-unsur dalam grafik, yang di tunjukan
-                            dalam warna font.
-                        </p>
-
-                    </div>
-                    <!-- /.card-body -->
-                    <div class="card-footer clearfix">
-
-                    </div>
-                </div>
-                <!-- ./col -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($data as $index => $item)
+                            <tr>
+                                <td class="text-center element-row-number">{{ $index + 1 }}</td>
+                                <td><span class="element-code">{{ $item->kode }}</span></td>
+                                <td>
+                                    <strong class="element-name">{{ ucfirst($item->nama) }}</strong>
+                                    @if ($item->keterangan)
+                                        <small class="element-row-description">{{ Str::limit($item->keterangan, 80) }}</small>
+                                    @endif
+                                </td>
+                                <td><span class="element-unit">{{ $item->satuan ?: '-' }}</span></td>
+                                @foreach ($listtahun as $li)
+                                    @php
+                                        $legendColor = $item->hasLegendaWarna($li) ?: '#0f766e';
+                                    @endphp
+                                    <td class="text-center">
+                                        <span class="element-value-chip" style="--chip-color: {{ $legendColor }}">
+                                            {{ format_uang($item->hasSubElementTahun($li)) }}
+                                        </span>
+                                    </td>
+                                @endforeach
+                                <td><span class="element-tag">{{ $item->group ?: '-' }}</span></td>
+                                <td><span class="element-tag element-tag-muted">{{ $item->jenis ?: '-' }}</span></td>
+                                <td class="text-center">
+                                    <button class="element-chart-button chartjenis" data-id="{{ $item->id }}"
+                                        data-nama="{{ $item->nama }}" data-toggle="tooltip" data-placement="top"
+                                        title="Lihat grafik {{ $item->nama }}">
+                                        <i class="ik ik-bar-chart-2"></i><span>Grafik</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="{{ $tableColumnCount }}">
+                                    <div class="element-empty-row">
+                                        <i class="fas fa-inbox"></i>
+                                        <strong>Belum ada data element</strong>
+                                        <span>Belum ada indikator pada element ini untuk ditampilkan.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-            <!-- /.row -->
-            <!-- Main row -->
-            <!-- /.row (main row) -->
-            <div class="modal fade " id="chartmodal" tabindex="-1" role="dialog" aria-labelledby="chartModalLabel"
-                aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable ">
-                    <div class="modal-content ">
-                        <div class="modal-header">
-                            <h5 id="chartModalLabel"></h5>
+        </section>
 
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
-                                    aria-hidden="true">&times;</span></button>
+        <section class="element-info-grid mb-4">
+            <article class="element-info-card">
+                <span class="element-info-label"><i class="fas fa-user-tie mr-2"></i>Unit pengentri</span>
+                <h3>{{ $nama_unit ?: 'Belum ditentukan' }}</h3>
+            </article>
+            <article class="element-info-card">
+                <span class="element-info-label"><i class="fas fa-align-left mr-2"></i>Keterangan element</span>
+                <p>{{ $keterangan ?: 'Belum ada keterangan untuk element ini.' }}</p>
+            </article>
+            <article class="element-info-card">
+                <span class="element-info-label"><i class="fas fa-file-alt mr-2"></i>Dokumentasi element</span>
+                <p>{{ $dokumentasi ?: 'Belum ada dokumentasi untuk element ini.' }}</p>
+            </article>
+            <article class="element-info-card element-metadata-card">
+                <span class="element-info-label"><i class="fas fa-file-pdf mr-2"></i>Metadata element</span>
+                @if ($metadata_pdf)
+                    <p>Dokumen metadata tersedia dalam format PDF.</p>
+                    <a href="{{ route('element.metadata', $element_id) }}" target="_blank" rel="noopener"
+                        class="element-primary-button element-metadata-button">
+                        <i class="fas fa-external-link-alt mr-1"></i> Buka metadata PDF
+                    </a>
+                @else
+                    <p>Dokumen metadata belum tersedia.</p>
+                @endif
+            </article>
+        </section>
 
+        <section class="element-legend-card mb-4">
+            <div class="element-section-heading">
+                <div>
+                    <span class="public-section-kicker">Panduan membaca data</span>
+                    <h2>Legenda nilai</h2>
+                </div>
+                <span class="element-section-icon"><i class="fas fa-palette"></i></span>
+            </div>
+            <div class="element-legend-grid">
+                @forelse ($listLegenda as $legenda)
+                    <div class="element-legend-item">
+                        <span class="element-legend-dot" style="background-color: {{ $legenda->warna }}"></span>
+                        <div>
+                            <strong>{{ $legenda->nama }}</strong>
+                            <p>{{ $legenda->keterangan ?: 'Keterangan belum tersedia.' }}</p>
                         </div>
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="col-8">
-                                    <div class="d-block">
-                                        <p id="titleElement">
+                    </div>
+                @empty
+                    <p class="element-muted-text mb-0">Belum ada legenda nilai.</p>
+                @endforelse
+            </div>
+            <p class="element-legend-note"><i class="fas fa-info-circle mr-1"></i> Warna pada nilai tabel mengikuti legenda yang tersedia.</p>
+        </section>
+    </main>
 
-                                        </p>
-                                        <p class="font-weight-light">
-                                            Dari {{ $subtahun }} sampai {{ $tahun }}
-                                        </p>
-                                    </div>
-                                    <hr>
-                                    <div class="text-center">
-                                        <h5>Realisasi Pencapaian</h5>
-                                        <p>Source : {{ url('/') }}</p>
-                                        <div id="bar_chart" class="chart-shadow"></div>
-
-                                    </div>
+    <div class="modal fade" id="chartmodal" tabindex="-1" role="dialog" aria-labelledby="chartModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+            <div class="modal-content element-chart-modal">
+                <div class="modal-header element-chart-modal-header">
+                    <div>
+                        <span class="public-section-kicker">Visualisasi indikator</span>
+                        <h5 id="chartModalLabel" class="mb-0"></h5>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div class="element-chart-modal-layout">
+                        <div class="element-chart-panel">
+                            <div class="element-chart-panel-heading">
+                                <div>
+                                    <h3 id="titleElement"></h3>
+                                    <p>Periode {{ $rangeLabel }} · Sumber: SISMUT Mahakam Ulu</p>
                                 </div>
-                                <div class="col-4">
-                                    <div class="d-block">
-                                        <p>
-                                            <b>Keterangan Element Nilai</b>
-                                        </p>
-                                        <p class="font-weight-light" id="nilaiTitleElement">
-
-                                        </p>
-                                    </div>
-                                    <hr>
-                                    <div>
-                                        <table class="table table-striped">
-                                            <tbody id="listTahun">
-
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                </div>
+                                <span class="element-section-icon"><i class="fas fa-chart-line"></i></span>
                             </div>
+                            <div id="bar_chart" class="element-detail-chart"></div>
                         </div>
-                        <div class="modal-footer">
-
-                        </div>
+                        <aside class="element-chart-aside">
+                            <span class="element-info-label"><i class="fas fa-list-ol mr-2"></i>Nilai per tahun</span>
+                            <p class="element-chart-aside-title" id="nilaiTitleElement"></p>
+                            <div class="element-year-list">
+                                <table class="table mb-0">
+                                    <tbody id="listTahun"></tbody>
+                                </table>
+                            </div>
+                        </aside>
                     </div>
                 </div>
             </div>
-        </div><!-- /.container-fluid -->
+        </div>
     </div>
 @endsection
 
 @push('style')
-    <!-- DataTables -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/css/bootstrap-datepicker.css">
 @endpush
-@push('script')
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/css/bootstrap-datepicker.css"
-        rel="stylesheet" />
 
+@push('script')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js"></script>
     <script src="{{ asset('plugins/amcharts/amcharts.js') }}"></script>
     <script src="{{ asset('plugins/amcharts/serial.js') }}"></script>
     <script src="{{ asset('plugins/amcharts/themes/light.js') }}"></script>
     <script>
-        $(document).ready(function() {
+        $(function() {
+            let detailChart = null;
 
             $('.chartjenis').on('click', function() {
-                let title = $(this).data('nama');
+                const title = $(this).data('nama');
+                const id = $(this).data('id');
+                const subtahun = $('#subtahun').val();
+                const tahun = $('#tahun').val();
 
-                chartModalLabel.innerHTML = "Kelompok Data : " + title;
+                $('#chartModalLabel').text('Grafik ' + title);
+                $('#titleElement').text(title);
+                $('#nilaiTitleElement').text(title);
+                $('#listTahun').html('<tr><td class="text-muted">Memuat data...</td></tr>');
 
-                $('#titleElement').html("<b>" + title + "</b>");
-                $('#nilaiTitleElement').html(title);
-                let id = $(this).data('id');
-                let subtahun = $('#subtahun').val();
-                let tahun = $('#tahun').val();
-
-                console.log(id);
-                // ajax kelompokelement
                 $.ajax({
                     url: "{{ route('kelompokelement') }}",
-                    type: "GET",
-                    data: {
-                        id,
-                        tahun,
-                        subtahun
-                    },
+                    type: 'GET',
+                    data: { id: id, tahun: tahun, subtahun: subtahun },
                     success: function(res) {
-                        //ambil data nilai lempar ke listTahun
-                        const listnilai = res.data.nilai;
-                        let html = "";
-                        listnilai.forEach((element, index) => {
-                            html += "<tr>";
-                            html +=
-                                `<td>
-                                <h6>
-                                <b> Tahun ${element.tahun} : ${element.nilai} ${element.satuan}</b>
-                                </h6>
-                            </td>
-                            <br>`;
-                            html += "</tr>";
+                        const listnilai = res.data.nilai || [];
+                        let html = '';
+
+                        listnilai.forEach(function(element) {
+                            html += '<tr><td><span>Tahun ' + element.tahun + '</span>' +
+                                '<strong>' + element.nilai + ' ' + (element.satuan || '') + '</strong></td></tr>';
                         });
-                        $("#listTahun").html(html);
-                        // AmCharts.makeChart("line_chart"
 
+                        $('#listTahun').html(html || '<tr><td class="text-muted">Belum ada nilai.</td></tr>');
                         $('#chartmodal').modal('show');
-                        $('#chartmodal').on('shown.bs.modal', function(e) {
 
-                            var chart = AmCharts.makeChart("bar_chart", {
-                                "type": "serial",
-                                "dataProvider": listnilai,
-                                "categoryField": "country",
-                                "graphs": [{
-                                    "valueField": "visits",
-                                    "type": "line",
-                                    "labelText": "[[value]]",
-                                    "labelOffset": 4,
-                                    "bullet": "round",
-                                    "lineColor": "#28a745",
-                                    "balloonText": `[[category]]: <b>[[value]]</b>`
+                        $('#chartmodal').off('shown.bs.modal.elementChart').on('shown.bs.modal.elementChart', function() {
+                            if (detailChart && detailChart.clear) {
+                                detailChart.clear();
+                            }
+
+                            detailChart = AmCharts.makeChart('bar_chart', {
+                                type: 'serial',
+                                dataProvider: listnilai,
+                                categoryField: 'country',
+                                startDuration: .6,
+                                fontFamily: 'Nunito Sans',
+                                graphs: [{
+                                    valueField: 'visits',
+                                    type: 'column',
+                                    fillAlphas: .88,
+                                    lineAlpha: 0,
+                                    fillColors: '#0f766e',
+                                    balloonText: '<b>[[category]]</b><br>Nilai: <b>[[value]]</b>'
                                 }],
-                                "categoryAxis": {
-                                    // ... other category axis settings
-                                    "labelRotation": 80,
-                                    "autoGridCount": false,
-                                    "gridCount": listnilai.length,
+                                categoryAxis: {
+                                    gridAlpha: 0,
+                                    axisAlpha: 0,
+                                    tickLength: 0,
+                                    color: '#536b65'
                                 },
-                                "export": {
-                                    "enabled": true
-                                },
-                                "legend": {
-                                    "useGraphSettings": true,
-                                    "labelText": title
-                                },
+                                valueAxes: [{
+                                    minimum: 0,
+                                    gridAlpha: .08,
+                                    axisAlpha: 0,
+                                    color: '#8a9d97'
+                                }],
+                                chartCursor: { cursorAlpha: 0, zoomable: false },
+                                marginTop: 18,
+                                marginRight: 15,
+                                marginLeft: 8,
+                                marginBottom: 28
                             });
                         });
+                    },
+                    error: function() {
+                        $('#listTahun').html('<tr><td class="text-danger">Data grafik gagal dimuat.</td></tr>');
                     }
                 });
-
-
             });
-        })
 
-        // click buttoncopy copy id urlapi
-        $('#buttonCopy').on('click', function() {
-            var copyText = $('#urlapi').text();
-            var $temp = $("<input>");
-            $("body").append($temp);
-            $temp.val(copyText).select();
-            document.execCommand("copy");
-            $temp.remove();
+            $('#buttonCopy').on('click', function() {
+                const button = $(this);
+                const copyText = $('#urlapi').text();
+                const copied = function() {
+                    button.html('<i class="fas fa-check mr-1"></i> Tersalin');
+                    setTimeout(function() {
+                        button.html('<i class="fas fa-copy mr-1"></i> Salin URL');
+                    }, 1800);
+                };
+
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(copyText).then(copied);
+                } else {
+                    const temporaryInput = $('<input>');
+                    $('body').append(temporaryInput);
+                    temporaryInput.val(copyText).select();
+                    document.execCommand('copy');
+                    temporaryInput.remove();
+                    copied();
+                }
+            });
+
+            $('#tahun, #subtahun').datepicker({
+                format: 'yyyy',
+                viewMode: 'years',
+                minViewMode: 'years',
+                autoclose: true
+            });
         });
-
-        $("#tahun").datepicker({
-            format: "yyyy",
-            viewMode: "years",
-            minViewMode: "years"
-        })
-        $("#subtahun").datepicker({
-            format: "yyyy",
-            viewMode: "years",
-            minViewMode: "years"
-        })
     </script>
 @endpush

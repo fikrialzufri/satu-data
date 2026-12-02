@@ -22,7 +22,7 @@ use Auth;
 
 class SubElementController extends Controller
 {
-    use CrudTrait;
+    use CrudTrait { edit as protected crudEdit; }
 
     public function __construct()
     {
@@ -104,7 +104,11 @@ class SubElementController extends Controller
     {
 
         $Element_id =  $Element_id = request()->get('element_id');
-        $checkElement = Element::where('id', $Element_id)->first();
+        $checkElement = $Element_id ? $this->accessibleElement($Element_id) : null;
+
+        if ($Element_id && !$checkElement) {
+            abort(403, 'Anda hanya dapat mengakses element dari unit kerja sendiri.');
+        }
 
         if ($checkElement) {
             return [
@@ -338,27 +342,19 @@ class SubElementController extends Controller
         }
         $Element_id = request()->get('element_id');
 
-        if (auth()->user()->hasRole('superadmin') || auth()->user()->hasRole('admin')) {
-            $checkElement = Element::where('id', $Element_id)->first();
-            if ($checkElement) {
-                $query = $query->where('element_id', $Element_id);
-                $Element = Element::find($Element_id);
-                if ($Element) {
-                    $Element = $Element->nama;
-                    $title =  ucwords($this->route) . " - " . $Element;
-                }
+        $checkElement = $Element_id ? $this->accessibleElement($Element_id) : null;
+        if ($Element_id) {
+            if (!$checkElement) {
+                $query->whereIn('element_id', []);
+            } else {
+                $query->where('element_id', $checkElement->id);
+                $title = ucwords($this->route) . " - " . $checkElement->nama;
             }
-        } else {
-            $unit_id =  auth()->user()->id_unit;
-            $checkElement = Element::where('unit_id', $unit_id)->where('id', $Element_id);
-            if ($checkElement) {
-                $Element = $checkElement->first();
-                if ($Element) {
-                    # code...
-                    $title =  ucwords($this->route) . " - " . $Element->nama;
-                    $query = $query->whereIn('element_id', $checkElement->pluck('id')->toArray());
-                }
-            }
+        } elseif (Auth::check() && !$this->isGlobalAdministrator()) {
+            $query->whereIn(
+                'element_id',
+                Element::where('unit_id', Auth::user()->id_unit)->pluck('id')->toArray()
+            );
         }
 
         $sub_element_id = $query->pluck('id')->toArray();
@@ -473,6 +469,7 @@ class SubElementController extends Controller
     {
         $element_id = $request->element_id;
         $user_id= auth()->user()->id;
+        $this->ensureElementAccess($element_id);
         $messages = [
             'required' => ':attribute tidak boleh kosong',
             'unique' => ':attribute tidak boleh sama'
@@ -514,6 +511,19 @@ class SubElementController extends Controller
         }
     }
 
+    public function edit($id)
+    {
+        $subElement = SubElement::find($id);
+
+        if (!$subElement) {
+            abort(404);
+        }
+
+        $this->ensureElementAccess($subElement->element_id);
+
+        return $this->crudEdit($id);
+    }
+
     /**
      * Update the specified resource in storage.
      *
@@ -524,6 +534,14 @@ class SubElementController extends Controller
     { //get dari post form
         $element_id = $request->element_id;
         $user_id= auth()->user()->id;
+        $subElement = SubElement::find($id);
+
+        if (!$subElement) {
+            abort(404);
+        }
+
+        $this->ensureElementAccess($subElement->element_id);
+        $this->ensureElementAccess($element_id);
 
         $messages = [
             'required' => ':attribute tidak boleh kosong',
@@ -540,7 +558,6 @@ class SubElementController extends Controller
 
         DB::beginTransaction();
         try {
-            $subElement = SubElement::find($id);
             $subElement->kode =  $request->kode;
             $subElement->nama = $request->nama;
             $subElement->keterangan = $request->keterangan;
@@ -568,6 +585,12 @@ class SubElementController extends Controller
 
     public function nilai(Request $request)
     {
+        $subElementForAccess = SubElement::find($request->id);
+        if (!$subElementForAccess) {
+            abort(404);
+        }
+        $this->ensureElementAccess($subElementForAccess->element_id);
+
         $subElement = SubElementTahun::where('sub_element_id', $request->id)->where('tahun',  $request->tahun)->first();
 
         $user_id= auth()->user()->id;
@@ -617,7 +640,7 @@ class SubElementController extends Controller
         $unit_id =  auth()->user()->id_unit;
         $element_id =  request()->get('element_id');
         $tahun =  request()->get('tahun');
-        $checkElement = Element::find($element_id);
+        $checkElement = $element_id ? $this->accessibleElement($element_id) : null;
 
         if (!$checkElement) {
             $element_id =  null;
@@ -632,6 +655,8 @@ class SubElementController extends Controller
     }
     public function importpost(Request $request)
     {
+        $this->ensureElementAccess($request->element_id);
+
         $this->validate($request, [
             'file' => 'required|mimes:xls,xlsx',
         ]);
@@ -771,21 +796,11 @@ class SubElementController extends Controller
 
         $element_id = request()->get('element_id');
 
-        if (auth()->user()->hasRole('superadmin') || auth()->user()->hasRole('admin')) {
-            $checkElement = Element::find($element_id);
-            if ($checkElement) {
-                $id = $checkElement->id;
-            }
-        } else {
-            $unit_id =  auth()->user()->id_unit;
-            $checkElement = Element::where('unit_id', $unit_id)->where('id', $element_id)->first();
-            if ($checkElement) {
-                $id = $checkElement->id;
-            } else {
-                $id = null;
-                // return redirect()->route($this->route . '.index')->with('message', 'Download Element Gagal, Mohon tidak merubah element')->with('Class', 'dangger');
-            }
+        $checkElement = $this->accessibleElement($element_id);
+        if (!$checkElement) {
+            abort(403, 'Anda hanya dapat mengakses element dari unit kerja sendiri.');
         }
+        $id = $checkElement->id;
         return Excel::download(new ExportSubElement($id, $year), 'Download Sub Element.xlsx');
     }
 
@@ -796,6 +811,8 @@ class SubElementController extends Controller
         $nama_unit = "";
         $keterangan = "";
         $dokumentasi = "";
+        $metadata_pdf = null;
+        $heroUnit = null;
         $query = $this->model()::query();
         $element_id = request()->get('element_id');
 
@@ -806,8 +823,10 @@ class SubElementController extends Controller
             if ($Element) {
                 $title =  $Element->nama;
                 $nama_unit = $Element->unit;
+                $heroUnit = $Element->hasUnit;
                 $keterangan = $Element->keterangan;
                 $dokumentasi = $Element->dokumentasi;
+                $metadata_pdf = $Element->metadata_pdf;
             }
         }
         $data = $query->get();
@@ -849,6 +868,8 @@ class SubElementController extends Controller
             "listLegenda",
             "keterangan",
             "dokumentasi",
+            "metadata_pdf",
+            "heroUnit",
             'data'
         ));
     }
@@ -958,6 +979,8 @@ class SubElementController extends Controller
      */
     public function sendckan($id)
     {
+        $this->ensureElementAccess($id);
+
         $query = $this->model()::query();
         $query = $query->where('element_id', $id);
         $data = $query->get();
@@ -1092,7 +1115,137 @@ class SubElementController extends Controller
         return redirect()->route($this->route . '.index', "element_id=" . $id)->with('message', ucwords(str_replace('-', ' ', $this->title)) . ' ' . $title . ' berhasil dikirim ke ckan')->with('Class', 'success')->with('icon', 'success');
     }
 
-    private function sendToCkan(int $elementId): void
+    public function sendByUnit($unitId)
+    {
+        $unit = Unit::find($unitId);
+
+        if (!$unit) {
+            return redirect()->route('element.index')
+                ->with('message', 'Unit kerja tidak ditemukan.')
+                ->with('Class', 'danger');
+        }
+
+        $isAdministrator = $this->isGlobalAdministrator();
+        if (!$isAdministrator && (string) auth()->user()->id_unit !== (string) $unit->id) {
+            return redirect()->route('element.index', ['unit_id' => auth()->user()->id_unit])
+                ->with('message', 'Anda hanya dapat mengirim data dari unit kerja sendiri.')
+                ->with('Class', 'danger');
+        }
+
+        $elements = Element::where('unit_id', $unit->id)->orderBy('nama')->get();
+        $sent = 0;
+        $failed = 0;
+        $failedNames = [];
+
+        foreach ($elements as $element) {
+            try {
+                $packageReady = $this->ensureCkanPackage($element, $unit);
+                $dataSent = $packageReady && $this->sendToCkan($element->id);
+
+                if ($dataSent) {
+                    $sent++;
+                } else {
+                    $failed++;
+                    $failedNames[] = $element->nama;
+                }
+            } catch (\Throwable $th) {
+                $failed++;
+                $failedNames[] = $element->nama;
+                Log::error('Error pengiriman CKAN per unit', [
+                    'unit_id' => $unit->id,
+                    'element_id' => $element->id,
+                    'error' => $th->getMessage(),
+                ]);
+            }
+        }
+
+        $class = $failed === 0 ? 'success' : ($sent > 0 ? 'warning' : 'danger');
+        $message = sprintf(
+            'Pengiriman unit %s selesai: %d element berhasil, %d element gagal.',
+            $unit->nama,
+            $sent,
+            $failed
+        );
+
+        if ($failedNames) {
+            $message .= ' Gagal: ' . implode(', ', array_slice($failedNames, 0, 3));
+            if (count($failedNames) > 3) {
+                $message .= ' dan ' . (count($failedNames) - 3) . ' lainnya.';
+            }
+        }
+
+        return redirect()->route('element.index', ['unit_id' => $unit->id])
+            ->with('message', $message)
+            ->with('Class', $class);
+    }
+
+    public function destroy($id)
+    {
+        $subElement = SubElement::find($id);
+
+        if (!$subElement) {
+            return redirect()->route($this->route . '.index')
+                ->with('message', 'Sub Element tidak ditemukan')
+                ->with('Class', 'danger');
+        }
+
+        $this->ensureElementAccess($subElement->element_id);
+        $subElement->delete();
+
+        return redirect()->route($this->route . '.index', ['element_id' => $subElement->element_id])
+            ->with('message', 'Sub Element berhasil dihapus')
+            ->with('Class', 'success');
+    }
+
+    private function ensureCkanPackage(Element $element, Unit $unit): bool
+    {
+        $headers = [
+            'Authorization' => env('CKAN_AUTH'),
+            'Content-Type' => 'application/json',
+        ];
+        $ownerOrg = Str::slug($unit->nama_singkat);
+        $packageName = Str::slug($element->nama . $ownerOrg);
+        $baseUrl = env('CKAN_ENDPOINT') . '/api/action/';
+
+        try {
+            $showResponse = Http::withHeaders($headers)->post($baseUrl . 'package_show', [
+                'id' => $packageName,
+            ]);
+            $showBody = $showResponse->json();
+
+            if ($showResponse->successful() && is_array($showBody) && ($showBody['success'] ?? false)) {
+                return true;
+            }
+
+            $createResponse = Http::withHeaders($headers)->post($baseUrl . 'package_create', [
+                'name' => $packageName,
+                'title' => $element->nama,
+                'aliases' => $element->nama,
+                'notes' => $element->keterangan,
+                'owner_org' => $ownerOrg,
+            ]);
+            $createBody = $createResponse->json();
+
+            if ($createResponse->successful() && is_array($createBody) && ($createBody['success'] ?? false)) {
+                return true;
+            }
+
+            Log::warning('Paket CKAN gagal dibuat atau ditemukan', [
+                'element_id' => $element->id,
+                'package' => $packageName,
+                'response' => $createBody,
+            ]);
+        } catch (\Throwable $th) {
+            Log::error('Error memastikan paket CKAN', [
+                'element_id' => $element->id,
+                'error' => $th->getMessage(),
+            ]);
+        }
+
+        return false;
+    }
+
+    private function sendToCkan(int $elementId): bool
     {
         try {
             $query = $this->model()::query();
@@ -1102,7 +1255,7 @@ class SubElementController extends Controller
 
             if (!$checkElement) {
                 Log::warning('Element tidak ditemukan untuk CKAN', ['element_id' => $elementId]);
-                return;
+                return false;
             }
 
             $tahun = Carbon::now()->year;
@@ -1173,7 +1326,7 @@ class SubElementController extends Controller
 
             if (!$unit) {
                 Log::warning('Unit tidak ditemukan untuk CKAN', ['unit_id' => $unit_id]);
-                return;
+                return false;
             }
 
             $owner_org = Str::slug($unit->nama_singkat);
@@ -1201,17 +1354,16 @@ class SubElementController extends Controller
 
             $response = Http::withHeaders($headers)->post($apiURL, $postInput);
 
-            $statusCode = $response->status();
-            $responseBody = json_decode($response->getBody(), true);
+            $responseBody = $response->json();
 
             Log::info('Response Body CKAN:', ['responseBody' => $responseBody]);
 
-            if ($responseBody['success'] == false) {
+            if (!$response->successful() || !is_array($responseBody) || !($responseBody['success'] ?? false)) {
                 Log::warning('Pengiriman ke CKAN gagal', [
                     'element_id' => $elementId,
                     'response' => $responseBody
                 ]);
-                return;
+                return false;
             }
 
             if (isset($responseBody['result'])) {
@@ -1223,24 +1375,57 @@ class SubElementController extends Controller
                     "view_type" => "recline_view"
                 ];
                 $responseView = Http::withHeaders($headers)->post($apiURLView, $postInputView);
-                $statusCode = $responseView->status();
                 $responseViewBody = json_decode($responseView->getBody(), true);
                 Log::info('Resource View CKAN:', ['responseViewBody' => $responseViewBody]);
             }
 
             Log::info('Data berhasil dikirim ke CKAN', ['element_id' => $elementId]);
+            return true;
         } catch (\Throwable $th) {
             Log::error('Error saat mengirim ke CKAN', [
                 'element_id' => $elementId,
                 'error' => $th->getMessage(),
                 'trace' => $th->getTraceAsString()
             ]);
+            return false;
         }
     }
 
     public function model()
     {
         return new SubElement();
+    }
+
+    private function isGlobalAdministrator(): bool
+    {
+        $user = Auth::user();
+
+        return $user && ($user->hasRole('superadmin') || $user->hasRole('admin'));
+    }
+
+    private function accessibleElement($elementId)
+    {
+        if (!$elementId) {
+            return null;
+        }
+
+        $query = Element::where('id', $elementId);
+        if (Auth::check() && !$this->isGlobalAdministrator()) {
+            $unitId = Auth::user()->id_unit;
+            if (!$unitId) {
+                return null;
+            }
+            $query->where('unit_id', $unitId);
+        }
+
+        return $query->first();
+    }
+
+    private function ensureElementAccess($elementId): void
+    {
+        if (!$this->accessibleElement($elementId)) {
+            abort(403, 'Anda hanya dapat mengakses data dari unit kerja sendiri.');
+        }
     }
 
     protected function normalizeLokasiData($rows)

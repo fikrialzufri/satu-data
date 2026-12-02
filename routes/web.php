@@ -17,6 +17,8 @@ use App\Http\Controllers\BannerController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\KategoriInfografikController;
 use App\Http\Controllers\InfografikController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\DataDasarController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -33,6 +35,12 @@ use Illuminate\Support\Facades\URL;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/infografik', [InfografikController::class, 'index'])->name('infografik.index');
+Route::get('/pencarian', [SearchController::class, 'index'])->name('search');
+Route::get('/data-dasar/urusan', [DataDasarController::class, 'urusanIndex'])->name('data-dasar.urusan.index');
+Route::get('/data-dasar/unit', [DataDasarController::class, 'unitIndex'])->name('data-dasar.unit.index');
+Route::get('/data-dasar/urusan/{urusan}', [DataDasarController::class, 'urusan'])->name('data-dasar.jenis-data');
+Route::get('/data-dasar/group/{group}', [DataDasarController::class, 'group'])->name('data-dasar.group');
+Route::get('/data-dasar/unit/{unit}', [DataDasarController::class, 'unit'])->name('data-dasar.unit');
 if (app()->environment('production')) {
     URL::forceScheme('https');
 }
@@ -64,6 +72,11 @@ Route::group(['middleware' => 'auth'], function () {
         '/sendelmentckan/{id}',
         [ElementController::class, 'sendckan']
     )->name('element.ckan');
+
+    Route::post(
+        '/sendelementunitckan/{unit_id}',
+        [SubElementController::class, 'sendByUnit']
+    )->middleware('permission:create-element')->name('element.ckan.unit');
 
     // import Element
     Route::get('/elementinport', [SubElementController::class, 'import'])->name('sub-element.import');
@@ -107,6 +120,8 @@ Route::get('/jenisdetail', [JenisDataController::class, 'detail'])->name('jenisd
 
 Route::get('/kategorielement', [SubElementController::class, 'kategorielement'])->name('kategorielement');
 Route::get('/kelompokelement', [SubElementController::class, 'kelompokelement'])->name('kelompokelement');
+
+Route::get('/element/{id}/metadata', [ElementController::class, 'metadata'])->name('element.metadata');
 
 Route::resource('element', ElementController::class);
 

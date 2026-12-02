@@ -19,6 +19,7 @@ class Element extends Model
         'nama',
         'keterangan',
         'dokumentasi',
+        'metadata_pdf',
         'setuju',
         'group_id',
         'unit_id',

@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Banner;
 use App\Models\Group;
 use App\Models\JenisUnit;
+use App\Models\JenisData;
 use App\Models\Unit;
 use App\Models\SubElementTahun;
 use App\Models\KategoriInfografik;
 use App\Models\Infografik;
+use App\Models\Element;
 use App\Services\CkanService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +34,9 @@ class HomeController extends Controller
         $rapat = 0;
         $jenisRapat = 0;
 
-        $tahun = Carbon::now()->year;
+        $tahun = (int) (SubElementTahun::query()
+            ->whereNotNull('tahun')
+            ->max('tahun') ?: Carbon::now()->year);
 
         $dataJenisUnit = JenisUnit::withCount('hasUnit')->get();
         foreach ($dataJenisUnit as $jenisUnit) {
@@ -43,6 +47,10 @@ class HomeController extends Controller
             ->orderBy('updated_at', 'desc')
             ->limit(7)
             ->get();
+
+        $totalUnit = Unit::count();
+        $totalElement = Element::count();
+        $totalInfografik = Infografik::count();
 
         $unitIds = $dataUnit->pluck('id')->toArray();
         $nilaiTerakhir = [];
@@ -67,8 +75,20 @@ class HomeController extends Controller
             $unit->setAttribute('nilai_terakhir', $nilaiTerakhir[$unit->id] ?? 0);
         }
 
-        $dataGroup = Group::all();
-        $groupIds = $dataGroup->pluck('id')->toArray();
+        $dataGroup = JenisData::orderBy('nama')->get();
+        foreach ($dataGroup as $jenisData) {
+            $jenisData->setAttribute(
+                'public_element_count',
+                Element::where('jenis_data_id', $jenisData->id)->count()
+            );
+        }
+        $dataGroupsForChart = Group::orderBy('nama')->get();
+        $groupIds = $dataGroupsForChart->pluck('id')->toArray();
+
+        $dataUnitAll = Unit::with(['hasJenisUnit'])
+            ->withCount('hasElement')
+            ->orderBy('nama')
+            ->get();
 
         $grafikGroup = [];
         if (!empty($groupIds)) {
@@ -85,7 +105,7 @@ class HomeController extends Controller
                 ->get()
                 ->keyBy('group_id');
 
-            foreach ($dataGroup as $group) {
+            foreach ($dataGroupsForChart as $group) {
                 $total = $subElementTahunCounts->get($group->id);
                 $grafikGroup[] = [
                     'country' => $group->nama,
@@ -102,6 +122,19 @@ class HomeController extends Controller
         $ckanVisitorTotals = collect($ckanVisitors)->map(function ($items) {
             return optional($items)->sum('count') ?? 0;
         })->all();
+
+        $ckanChartData = collect([
+            'daily' => 'Harian',
+            'monthly' => 'Bulanan',
+            'yearly' => 'Tahunan',
+        ])->map(function ($label, $key) use ($ckanVisitorTotals) {
+            return [
+                'period' => $label,
+                'visitors' => (float) ($ckanVisitorTotals[$key] ?? 0),
+            ];
+        })->values()->all();
+
+        $tahunGrafik = $tahun;
 
         $imageBanner = '';
         $banner = Banner::inRandomOrder()->first();
@@ -125,6 +158,8 @@ class HomeController extends Controller
             'grafikGroup',
             'rekananCount',
             'dataUnit',
+            'dataUnitAll',
+            'dataGroup',
             'dataJenisUnit',
             'anggota',
             'aduanCount',
@@ -132,9 +167,14 @@ class HomeController extends Controller
             'jenisRapat',
             'ckanVisitors',
             'ckanVisitorTotals',
+            'ckanChartData',
+            'tahunGrafik',
             'imageBanner',
             'kategoriInfografik',
-            'infografikTerbaru'
+            'infografikTerbaru',
+            'totalUnit',
+            'totalElement',
+            'totalInfografik'
         ));
     }
 }

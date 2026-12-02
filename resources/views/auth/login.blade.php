@@ -4,9 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>Login | Satu Data</title>
+    <title>Login | SISMUT</title>
     <meta name="description" content="">
-    <meta name="keywords" content="Satu Data">
+    <meta name="keywords" content="SISMUT">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com https://www.gstatic.com/firebasejs/; frame-src 'self' https://www.google.com;">
 

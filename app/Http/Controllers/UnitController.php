@@ -411,6 +411,10 @@ class UnitController extends Controller
             $pass = bcrypt(request()->input('password'));
 
             $user = User::find($unit->user_id);
+            // jika user tidak ditemukan, buat user baru
+            if (!$user) {
+                $user = new User();
+            }
             $user->name = $username;
             $user->username = $request->username;
             $user->slug = Str::slug($request->username);

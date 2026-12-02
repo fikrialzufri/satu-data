@@ -1,206 +1,116 @@
 @extends('template.app')
+
 @section('title', ucwords(str_replace([':', '_', '-', '*'], ' ', $title)))
+
 @section('content')
-
-    <div class="container-fluid">
-        <!-- Small boxes (Stat box) -->
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between">
-                        <h3 class="card-title">Daftar {{ ucwords(str_replace([':', '_', '-', '*'], ' ', $title)) }}
-                        </h3>
-                        {{ $data->appends(request()->input())->links() }}
-                        <div class="">
-
-                            @canany(['create-' . str_replace('_', '-', $route)])
-                                <a href="{{ route($route . '.create') }}" class="btn btn-sm btn-primary float-right text-light">
-                                    <i class="fa fa-plus"></i> Tambah Data
-                                </a>
-                            @endcan
-                        </div>
-                    </div>
-                    <!-- /.card-header -->
-                    <div class="card-body">
-                        <form action="" role="form" id="form" enctype="multipart/form-data">
-                            <div class="row">
-                                @foreach ($searches as $key => $item)
-                                    <div class="col-lg-2">
-
-                                        <label for="{{ $item['name'] }}">{{ ucfirst($item['alias']) }}</label>
-                                        @include('template.formsearch')
-                                    </div>
-                                @endforeach
-
-                                <div class="col-lg-3">
-                                    <label for="">Aksi</label>
-                                    <div class="input-group">
-
-
-                                        <button type="submit" class="btn btn-warning">
-                                            <span class="fa fa-search"></span>
-                                            Cari
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                        <br>
-                        <table class="table table-bordered" id="example">
-                            <thead>
-                                <tr>
-                                    <th rowspan="2" width="1%">No</th>
-                                    <th rowspan="2" width="5%">Kode</th>
-                                    <th rowspan="2">Nama Urusan</th>
-                                    <th colspan="2" class="text-center">Jenis</th>
-                                    <th colspan="2" class="text-center">Element</th>
-                                    <th rowspan="2" class="text-center" width="15%">Created</th>
-                                    @canany(['edit-' . $route, 'delete-' . $route, 'edit-element', 'delete-element'])
-                                        <th class="text-center" rowspan="2" width="10%">Aksi</th>
-                                    @endcan
-                                </tr>
-                                <tr>
-                                    <th class="text-center">Data</th>
-                                    <th class="text-center">Unit</th>
-                                    <th class="text-center">Kategori</th>
-                                    <th class="text-center">Data</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($data as $index => $item)
-
-                                    <tr class="table-danger">
-                                        <td class="text-center">
-                                            {{ $index + 1 + ($data->CurrentPage() - 1) * $data->PerPage() }}
-                                        </td>
-                                        <td>{{ $item->kode }}</td>
-                                        <td>{{ $item->nama }}</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td class="text-center">{{ $item->total_element }}</td>
-                                        <td class="text-center">{{ $item->total_sub_element }}</td>
-                                        <td class="text-center">{{ tanggal_indonesia($item->created_at) }}</td>
-                                        @canany(['edit-' . $route, 'delete-' . $route])
-                                            <td class="text-center" class="text-center">
-                                                @if (isset($button))
-                                                    @foreach ($button as $key => $val)
-                                                        @include('template.button')
-                                                    @endforeach
-                                                @endif
-                                                @can('edit-' . $route)
-                                                    <a href="{{ route($route . '.edit', $item->id) }}"
-                                                        class="btn btn-sm btn-warning text-light" data-toggle="tooltip"
-                                                        data-placement="top" title="Edit"><i class="ik ik-edit-2"></i></a>
-                                                @endcan
-                                                @can('delete-' . $route)
-                                                    <form id="form-{{ $item->id }}"
-                                                        action="{{ route($route . '.destroy', $item->id) }}" method="POST"
-                                                        style="display: none;">
-                                                        {{ csrf_field() }}
-                                                        {{ method_field('DELETE') }}
-                                                    </form>
-                                                    <button class="btn btn-danger btn-sm" data-toggle="tooltip" data-placement="top"
-                                                        title="Hapus" onclick=deleteconf("{{ $item->id }}")><i
-                                                            class="fa fa-trash"></i>
-                                                    </button>
-                                                @endcan
-                                            </td>
-                                        @endcan
-                                    </tr>
-
-                                    @if ($item->hasElement)
-                                        @foreach ($item->hasElement as $key => $value)
-                                            <tr class="table-success">
-                                                <td class="text-center">{{ $key + 1 }}</td>
-                                                <td>{{ $value->kode_hasil }}</td>
-                                                <td>{{ $value->nama }}</td>
-                                                <td class="text-center">{{ $value->jenis_data }}</td>
-                                                <td class="text-center">{{ $value->jenis_unit }}</td>
-                                                <td colspan="2" class="text-center">{{ $value->total_sub_element }}
-                                                    Element Data</td>
-                                                <td class="text-center">{{ $value->unit }}</td>
-                                                @canany(['edit-element', 'delete-element'])
-                                                    <td class="text-center" class="text-center">
-                                                        @can('edit-element')
-                                                            <a href="{{ route($route . '.edit', $value->id) }}"
-                                                                class="btn btn-sm btn-warning text-light" data-toggle="tooltip"
-                                                                data-placement="top" title="Edit">
-                                                                <i class="ik ik-edit-2"></i></a>
-                                                        @endcan
-                                                        @can('delete-element')
-                                                            <form id="form-{{ $value->id }}"
-                                                                action="{{ route($route . '.destroy', $value->id) }}"
-                                                                method="POST" style="display: none;">
-                                                                {{ csrf_field() }}
-                                                                {{ method_field('DELETE') }}
-                                                            </form>
-
-                                                            <button class="btn btn-danger btn-sm" data-toggle="tooltip"
-                                                                data-placement="top" title="Hapus"
-                                                                onclick=deleteconf("{{ $value->id }}")>
-                                                                <i class="fa fa-trash"></i>
-                                                            </button>
-                                                        @endcan
-                                                    </td>
-                                                @endcan
-                                            </tr>
-                                            @if ($value->hasSubElement)
-                                                @foreach ($value->hasSubElement as $no => $sub)
-                                                    <tr class="table-info">
-                                                        <td class="text-center">{{ $no + 1 }}</td>
-                                                        <td>{{ $sub->kode_hasil }}</td>
-                                                        <td>{{ $sub->nama }}</td>
-                                                        <td class="text-center">{{ $value->jenis_data }}</td>
-                                                        <td class="text-center">{{ $value->jenis_unit }}</td>
-                                                        <td colspan="2" class="text-center">
-                                                            {{ $sub->total }}
-                                                            Element Data</td>
-                                                        <td class="text-center">{{ $value->unit }}</td>
-                                                        <td></td>
-                                                    </tr>
-                                                @endforeach
-                                            @endif
-                                        @endforeach
-                                    @endif
-                                @empty
-                                    <tr>
-                                        <td colspan="10">Data
-                                            {{ ucwords(str_replace([':', '_', '-', '*'], ' ', $title)) }} tidak ada</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                    <!-- /.card-body -->
-                    <div class="card-footer clearfix">
-                        {{ $data->appends(request()->input())->links('template.pagination') }}
-                    </div>
-                </div>
-                <!-- ./col -->
+    <main class="admin-data-page container-fluid">
+        <section class="admin-data-hero mb-4">
+            <div>
+                <span class="public-section-kicker">Master data</span>
+                <h1>Daftar urusan</h1>
+                <p>Kelola urusan dan lihat ringkasan element data tanpa memuat seluruh detail sekaligus.</p>
             </div>
-            <!-- /.row -->
-            <!-- Main row -->
-            <!-- /.row (main row) -->
-        </div><!-- /.container-fluid -->
-    </div>
-@endsection
+            <div class="admin-data-hero-icon"><i class="fas fa-layer-group"></i></div>
+        </section>
 
-@push('style')
-    <!-- DataTables -->
-    <link rel="stylesheet" href="{{ asset('plugins/DataTables/css/datatables.css') }}">
-@endpush
-@push('script')
-    <!-- DataTables -->
-    <script src="{{ asset('plugins/DataTables/datatables.js') }}"></script>
-    <script>
-        // $('#example').DataTable({
-        //   "paging": true,
-        //   "lengthChange": true,
-        //   "searching": true,
-        //   "ordering": true,
-        //   "info": true,
-        //   "autoWidth": true,
-        //   "pageLength": 20,
-        // });
-    </script>
-@endpush
+        <section class="admin-data-card">
+            <div class="admin-data-card-heading">
+                <div>
+                    <span class="public-section-kicker">Katalog urusan</span>
+                    <h2>{{ $data->total() }} urusan terdaftar</h2>
+                </div>
+                @can('create-' . $route)
+                    <a href="{{ route($route . '.create') }}" class="element-primary-button">
+                        <i class="fas fa-plus mr-1"></i> Tambah urusan
+                    </a>
+                @endcan
+            </div>
+
+            <form action="{{ route($route . '.index') }}" method="GET" class="admin-data-search">
+                <label for="group-search"><i class="fas fa-search"></i></label>
+                <input type="search" id="group-search" name="nama" value="{{ $search['nama'] ?? '' }}"
+                    placeholder="Cari nama urusan..." autocomplete="off">
+                <button type="submit" class="element-primary-button">Cari data</button>
+            </form>
+
+            <div class="admin-data-table-wrap">
+                <table class="admin-data-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center">No</th>
+                            <th>Kode</th>
+                            <th>Urusan</th>
+                            <th class="text-center">Element</th>
+                            <th class="text-center">Sub-element</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($data as $index => $item)
+                            <tr>
+                                <td class="text-center admin-data-number">
+                                    {{ $index + 1 + ($data->currentPage() - 1) * $data->perPage() }}
+                                </td>
+                                <td><span class="element-code">{{ $item->kode }}</span></td>
+                                <td>
+                                    <a href="{{ route('data-dasar.group', $item->id) }}" class="admin-data-name">
+                                        <span class="admin-data-color" style="background: {{ $item->warna ?: '#0f766e' }}"></span>
+                                        <span>
+                                            <strong>{{ $item->nama }}</strong>
+                                            <small>Lihat data dasar <i class="fas fa-arrow-right ml-1"></i></small>
+                                        </span>
+                                    </a>
+                                </td>
+                                <td class="text-center"><span class="admin-data-count">{{ $item->has_element_count }}</span></td>
+                                <td class="text-center"><span class="admin-data-count muted">{{ $item->total_sub_element_count }}</span></td>
+                                <td class="text-center">
+                                    <div class="admin-data-actions">
+                                        <a href="{{ route('data-dasar.group', $item->id) }}" class="element-action-button success"
+                                            title="Lihat data"><i class="fas fa-eye"></i></a>
+                                        @can('edit-' . $route)
+                                            <a href="{{ route($route . '.edit', $item->id) }}" class="element-action-button warning"
+                                                title="Edit"><i class="ik ik-edit-2"></i></a>
+                                        @endcan
+                                        @can('delete-' . $route)
+                                            <form id="form-{{ $item->id }}" action="{{ route($route . '.destroy', $item->id) }}"
+                                                method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                            </form>
+                                            <button class="element-action-button danger" title="Hapus"
+                                                onclick="deleteconf('{{ $item->id }}')" type="button">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        @endcan
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6">
+                                    <div class="admin-data-empty">
+                                        <i class="fas fa-search-minus"></i>
+                                        <strong>Urusan tidak ditemukan</strong>
+                                        <span>Coba kata kunci lain.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-data-card-footer">
+                <span>Menampilkan {{ $data->firstItem() ?: 0 }}–{{ $data->lastItem() ?: 0 }} dari {{ $data->total() }} urusan</span>
+                <div class="admin-data-pagination">
+                    @if ($data->hasMorePages())
+                        <a href="{{ $data->nextPageUrl() }}" class="element-secondary-button">
+                            Tampilkan 20 data lainnya <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    @endif
+                    {{ $data->links('template.pagination') }}
+                </div>
+            </div>
+        </section>
+    </main>
+@endsection

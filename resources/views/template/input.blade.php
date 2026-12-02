@@ -155,6 +155,18 @@
 
         @endif
     @endif
+    @if ($item['input'] == 'file')
+        <input type="file" name="{{ $item['name'] }}" id="{{ $item['name'] }}"
+            accept="{{ $item['accept'] ?? '' }}"
+            class="form-control-file {{ $errors->has($item['name']) ? 'is-invalid' : '' }}">
+        <small class="form-text text-muted">Format PDF, maksimal 10 MB.</small>
+        @if ($store == 'update' && !empty($data[$item['name']]))
+            <a href="{{ route('element.metadata', $data->id) }}" target="_blank" rel="noopener"
+                class="btn btn-sm btn-outline-danger mt-2">
+                <i class="fas fa-file-pdf mr-1"></i> Lihat metadata saat ini
+            </a>
+        @endif
+    @endif
     @if ($item['input'] == 'textarea')
         <textarea class="form-control" rows="3" placeholder="{{ $item['alias'] }}" name="{{ $item['name'] }}">
 @if ($store == 'update'){{ $data[$item['name']] }}@else{{ old($item['name']) }}@endif
