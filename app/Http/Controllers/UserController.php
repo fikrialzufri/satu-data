@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Role;
+use App\Models\Unit;
 use App\Models\User;
 use Auth;
 use Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Facades\Image;
 
 class UserController extends Controller
 {
@@ -198,10 +201,11 @@ class UserController extends Controller
      */
     public function ubah()
     {
-        $user = User::find(Auth::user()->id);
+        $user = Auth::user();
+        $unit = $user->hasRole('admin-unit') ? $user->unit : null;
         $title =  "Edit Profile " . $user->name;
         $action = route('user.simpan');
-        return view('user.ubah', compact('action', 'title', 'user'));
+        return view('user.ubah', compact('action', 'title', 'user', 'unit'));
     }
 
     /**
@@ -213,7 +217,8 @@ class UserController extends Controller
      */
     public function simpan(Request $request)
     {
-        $user = User::find(Auth::user()->id);
+        $user = Auth::user();
+        $unit = $user->hasRole('admin-unit') ? $user->unit : null;
         $messages = [
             'required' => ':attribute tidak boleh kosong',
             'unique' => ':attribute tidak boleh sama',
@@ -228,6 +233,19 @@ class UserController extends Controller
             'name' => 'required|unique:users,name,' . $user->id,
             'email' => 'required|unique:users,email,' . $user->id,
         ];
+
+        if ($unit) {
+            $rules = array_merge($rules, [
+                'unit_nama' => 'required|string|unique:unit,nama,' . $unit->id,
+                'unit_nama_singkat' => 'required|string|unique:unit,nama_singkat,' . $unit->id,
+                'unit_email' => 'nullable|email|unique:unit,email,' . $unit->id,
+                'unit_telepon' => 'nullable|string|max:13',
+                'unit_alamat' => 'nullable|string',
+                'unit_detail_alamat' => 'nullable|string',
+                'unit_keterangan' => 'nullable|string',
+                'unit_logo' => 'nullable|image|mimes:jpeg,bmp,png,jpg|max:5120',
+            ]);
+        }
 
         // Perubahan password wajib membuktikan penguasaan password saat ini.
         if ($request->filled('passwordNew') || $request->filled('passwordConfrim')) {
@@ -259,7 +277,51 @@ class UserController extends Controller
 
         $user->update();
 
-        return redirect()->route('home')->with('message', 'User berhasil diubah');
+        if ($unit) {
+            $unit->nama = $request->input('unit_nama');
+            $unit->nama_singkat = $request->input('unit_nama_singkat');
+            $unit->email = $request->input('unit_email');
+            $unit->telepon = $request->input('unit_telepon');
+            $unit->alamat = $request->input('unit_alamat');
+            $unit->detail_alamat = $request->input('unit_detail_alamat');
+            $unit->keterangan = $request->input('unit_keterangan');
+
+            if ($request->hasFile('unit_logo')) {
+                $this->replaceUnitLogo($unit, $request->file('unit_logo'));
+            }
+
+            $unit->save();
+        }
+
+        return redirect()->route('home')->with(
+            'message',
+            $unit ? 'Profil dan detail unit berhasil diubah' : 'User berhasil diubah'
+        );
+    }
+
+    private function replaceUnitLogo(Unit $unit, $logo): void
+    {
+        $disk = Storage::disk('public');
+        $extension = strtolower($logo->getClientOriginalExtension());
+        $filename = Str::slug($unit->nama) . '-' . Str::uuid() . '.' . $extension;
+
+        $disk->makeDirectory('unit');
+        $disk->makeDirectory('unit/thumbnail');
+
+        $original = Image::make($logo)->resize(720, 720)->encode($extension);
+        $thumbnail = Image::make($logo)->resize(360, 360)->encode($extension);
+
+        $disk->put('unit/' . $filename, (string) $original);
+        $disk->put('unit/thumbnail/' . $filename, (string) $thumbnail);
+
+        if ($unit->logo) {
+            $disk->delete([
+                'unit/' . $unit->logo,
+                'unit/thumbnail/' . $unit->logo,
+            ]);
+        }
+
+        $unit->logo = $filename;
     }
 
     public function token(Request $request)

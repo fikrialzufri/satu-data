@@ -76,6 +76,96 @@
                                 @endif
                             </div>
 
+                            @if ($unit)
+                                <hr>
+                                <h5 class="mb-3">Detail Unit</h5>
+
+                                <div class="form-group">
+                                    <label for="unit_nama" class="form-control-label">Nama Unit</label>
+                                    <input type="text" id="unit_nama" name="unit_nama"
+                                        class="form-control {{ $errors->has('unit_nama') ? 'is-invalid' : '' }}"
+                                        value="{{ old('unit_nama', $unit->nama) }}" required>
+                                    @if ($errors->has('unit_nama'))
+                                        <div class="text-danger">{{ $errors->first('unit_nama') }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="unit_nama_singkat" class="form-control-label">Nama Singkat</label>
+                                    <input type="text" id="unit_nama_singkat" name="unit_nama_singkat"
+                                        class="form-control {{ $errors->has('unit_nama_singkat') ? 'is-invalid' : '' }}"
+                                        value="{{ old('unit_nama_singkat', $unit->nama_singkat) }}" required>
+                                    @if ($errors->has('unit_nama_singkat'))
+                                        <div class="text-danger">{{ $errors->first('unit_nama_singkat') }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="unit_email" class="form-control-label">Email Unit</label>
+                                    <input type="email" id="unit_email" name="unit_email"
+                                        class="form-control {{ $errors->has('unit_email') ? 'is-invalid' : '' }}"
+                                        value="{{ old('unit_email', $unit->email) }}">
+                                    @if ($errors->has('unit_email'))
+                                        <div class="text-danger">{{ $errors->first('unit_email') }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="unit_telepon" class="form-control-label">Telepon Unit</label>
+                                    <input type="text" id="unit_telepon" name="unit_telepon"
+                                        class="form-control {{ $errors->has('unit_telepon') ? 'is-invalid' : '' }}"
+                                        value="{{ old('unit_telepon', $unit->telepon) }}">
+                                    @if ($errors->has('unit_telepon'))
+                                        <div class="text-danger">{{ $errors->first('unit_telepon') }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="unit_alamat" class="form-control-label">Alamat</label>
+                                    <textarea id="unit_alamat" name="unit_alamat"
+                                        class="form-control {{ $errors->has('unit_alamat') ? 'is-invalid' : '' }}"
+                                        rows="3">{{ old('unit_alamat', $unit->alamat) }}</textarea>
+                                    @if ($errors->has('unit_alamat'))
+                                        <div class="text-danger">{{ $errors->first('unit_alamat') }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="unit_detail_alamat" class="form-control-label">Detail Alamat</label>
+                                    <textarea id="unit_detail_alamat" name="unit_detail_alamat"
+                                        class="form-control {{ $errors->has('unit_detail_alamat') ? 'is-invalid' : '' }}"
+                                        rows="3">{{ old('unit_detail_alamat', $unit->detail_alamat) }}</textarea>
+                                    @if ($errors->has('unit_detail_alamat'))
+                                        <div class="text-danger">{{ $errors->first('unit_detail_alamat') }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="unit_keterangan" class="form-control-label">Keterangan</label>
+                                    <textarea id="unit_keterangan" name="unit_keterangan"
+                                        class="form-control {{ $errors->has('unit_keterangan') ? 'is-invalid' : '' }}"
+                                        rows="4">{{ old('unit_keterangan', $unit->keterangan) }}</textarea>
+                                    @if ($errors->has('unit_keterangan'))
+                                        <div class="text-danger">{{ $errors->first('unit_keterangan') }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="unit_logo" class="form-control-label">Logo Unit</label>
+                                    <input type="file" id="unit_logo" name="unit_logo"
+                                        class="form-control {{ $errors->has('unit_logo') ? 'is-invalid' : '' }}"
+                                        accept=".jpg,.jpeg,.png,.bmp">
+                                    <small class="form-text text-muted">Maksimal 5 MB.</small>
+                                    @if ($unit->logo)
+                                        <img src="{{ asset('storage/unit/thumbnail/' . $unit->logo) }}"
+                                            alt="Logo {{ $unit->nama }}" class="img-fluid mt-2" style="max-width: 120px;">
+                                    @endif
+                                    @if ($errors->has('unit_logo'))
+                                        <div class="text-danger">{{ $errors->first('unit_logo') }}</div>
+                                    @endif
+                                </div>
+                            @endif
+
                             <div class="form-group">
                                 <div>
                                     <label for="current_password" class=" form-control-label">Password Saat Ini</label>
