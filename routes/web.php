@@ -19,6 +19,7 @@ use App\Http\Controllers\KategoriInfografikController;
 use App\Http\Controllers\InfografikController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\DataDasarController;
+use App\Http\Controllers\DatabaseBackupController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -48,6 +49,10 @@ Auth::routes();
 
 Route::group(['middleware' => 'auth'], function () {
 
+
+    Route::get('/database/backup', [DatabaseBackupController::class, 'download'])
+        ->middleware('role:superadmin')
+        ->name('database.backup');
 
     //ACL -- Access Control List
     Route::resource('user', UserController::class);

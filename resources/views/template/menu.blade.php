@@ -156,6 +156,16 @@
                             </div>
                         </div>
                     @endcan
+
+                    @role('superadmin')
+                        <div class="nav-lavel">{{ __('System') }} </div>
+                        <div class="nav-item {{ $segment1 == 'database' ? 'active' : '' }}">
+                            <a href="{{ route('database.backup') }}">
+                                <i class="ik ik-download-cloud"></i>
+                                <span>{{ __('Backup Database') }}</span>
+                            </a>
+                        </div>
+                    @endrole
                 @endauth
             </nav>
         </div>
