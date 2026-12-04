@@ -39,9 +39,11 @@
                 <span class="public-infographic-detail-hero-icon"><i class="fas fa-chart-pie"></i></span>
                 <span class="public-infographic-detail-hero-label">PUBLIC<br>DATA</span>
             </div>
-            <a href="{{ route('infografik.ckan', $infografik->id) }}" class="public-infographic-detail-share" title="Kirim ke CKAN">
-                <i class="ik ik-send mr-1"></i> Kirim ke CKAN
-            </a>
+            @auth
+                <a href="{{ route('infografik.ckan', $infografik->id) }}" class="public-infographic-detail-share" title="Kirim ke CKAN">
+                    <i class="ik ik-send mr-1"></i> Kirim ke CKAN
+                </a>
+            @endauth
         </section>
 
         <section class="public-infographic-detail-layout">

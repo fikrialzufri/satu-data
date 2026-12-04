@@ -135,4 +135,6 @@ Route::resource('sub_element', SubElementController::class);
 
 // detail infografik
 Route::get('/infografiks/{slug}', [InfografikController::class, 'detail'])->name('infografik.detail');
-Route::get('/sendinfografikckan/{id}', [InfografikController::class, 'sendckan'])->name('infografik.ckan');
+Route::get('/sendinfografikckan/{id}', [InfografikController::class, 'sendckan'])
+    ->middleware('auth')
+    ->name('infografik.ckan');
