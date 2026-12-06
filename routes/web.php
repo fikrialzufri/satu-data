@@ -85,8 +85,6 @@ Route::group(['middleware' => 'auth'], function () {
     )->middleware('permission:create-element')->name('element.ckan.unit');
 
     // import Element
-    Route::get('/elementinport', [SubElementController::class, 'import'])->name('sub-element.import');
-
     Route::get('/sub_elementimport', [SubElementController::class, 'import'])->name('sub-element.import');
     Route::post('/sub_elementimport', [SubElementController::class, 'importpost'])->name('sub-element.import.post');
 
