@@ -338,8 +338,6 @@
             const actionUrl = $form.attr('action');
             const elementName = $btn.data('element-name');
 
-            console.log('[CKAN Element] Button clicked, action:', actionUrl);
-
             // Disable button, show spinner
             $btn.prop('disabled', true);
             $btn.find('.ik-send').addClass('d-none');
@@ -390,7 +388,6 @@
                 });
 
                 const data = await response.json();
-                console.log('[CKAN Element] Response:', data);
 
                 $('#ckan-progress-bar').css('width', '100%').text('100%');
 
@@ -423,8 +420,6 @@
             const $btn = $(this);
             const unitId = $btn.data('unit-id');
             const unitName = $btn.data('unit-name');
-
-            console.log('[CKAN Unit] Button clicked, unit:', unitId);
 
             // Disable button, show spinner
             $btn.prop('disabled', true);
@@ -467,7 +462,6 @@
                 // Step 1: Get elements list
                 $('#ckan-unit-progress-text').text('Mengambil daftar element...');
                 const initUrl = `/sendelementunitckan/init/${unitId}`;
-                console.log('[CKAN Unit] Fetching init:', initUrl);
                 const initResponse = await fetch(initUrl, {
                     method: 'POST',
                     headers: {
@@ -479,7 +473,6 @@
                 });
 
                 const initData = await initResponse.json();
-                console.log('[CKAN Unit] Init response:', initData);
 
                 if (!initData.success) {
                     throw new Error(initData.message || 'Gagal memulai sinkronisasi unit');
@@ -503,7 +496,6 @@
 
                     // Call API for this element
                     const elementUrl = `/sendelementunitckan/element/${unitId}`;
-                    console.log('[CKAN Unit] Processing element:', element.nama, 'URL:', elementUrl);
                     const elementResponse = await fetch(elementUrl, {
                         method: 'POST',
                         headers: {
@@ -520,7 +512,6 @@
                     });
 
                     const elementData = await elementResponse.json();
-                    console.log('[CKAN Unit] Element response:', elementData);
 
                     // Build result item
                     const statusClass = elementData.success ? 'list-group-item-success' : 'list-group-item-danger';

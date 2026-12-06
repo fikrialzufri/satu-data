@@ -466,8 +466,6 @@
             const elementName = '{{ $title }}';
             const unitName = '{{ $unit->nama ?? "Unit" }}';
 
-            console.log('[CKAN SubElement] Button clicked, element:', elementId);
-
             // Create and show Bootstrap modal for year picker
             const yearModalHtml = `
                 <div class="modal fade" id="ckanYearModal" tabindex="-1" role="dialog" aria-labelledby="ckanYearModalLabel" aria-hidden="true">
@@ -517,8 +515,6 @@
                     return;
                 }
                 
-                console.log('[CKAN SubElement] Year selected:', awal, '-', akhir);
-                
                 // Close Bootstrap modal
                 $('#ckanYearModal').modal('hide');
                 
@@ -562,7 +558,6 @@
                     // Step 1: Get sub-elements list
                     $('#ckan-se-progress-text').text('Mengambil daftar sub-element...');
                     const initUrl = `/sendsubelmentckan/init/${elementId}`;
-                    console.log('[CKAN SubElement] Fetching init:', initUrl);
                     const initResponse = await fetch(initUrl, {
                         method: 'POST',
                         headers: {
@@ -578,7 +573,6 @@
                     });
 
                     const initData = await initResponse.json();
-                    console.log('[CKAN SubElement] Init response:', initData);
 
                     if (!initData.success) {
                         throw new Error(initData.message || 'Gagal memulai sinkronisasi sub-element');
@@ -602,7 +596,6 @@
 
                         // Call API for this sub-element
                         const subElementUrl = `/sendsubelmentckan/subelement/${elementId}`;
-                        console.log('[CKAN SubElement] Processing sub-element:', subElement.nama, 'URL:', subElementUrl);
                         const subElementResponse = await fetch(subElementUrl, {
                             method: 'POST',
                             headers: {
@@ -619,7 +612,6 @@
                         });
 
                         const subElementData = await subElementResponse.json();
-                        console.log('[CKAN SubElement] Sub-element response:', subElementData);
 
                         // Build result item
                         const statusClass = subElementData.success ? 'list-group-item-success' : 'list-group-item-danger';

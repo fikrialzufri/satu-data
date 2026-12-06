@@ -221,15 +221,12 @@
         // Send CKAN Sequential AJAX with Progress Bar
         $(document).on('click', '.send-ckan-btn', function(e) {
             e.preventDefault();
-            console.log('[CKAN] Button clicked');
             const $btn = $(this);
             const $form = $btn.closest('.send-ckan-form');
             const actionUrl = $form.attr('action');
-            console.log('[CKAN] Form action:', actionUrl);
             const unitId = actionUrl.split('/').pop().split('?')[0];
             const unitName = $btn.data('unit-name');
             const page = new URLSearchParams(actionUrl.split('?')[1]).get('page') || 1;
-            console.log('[CKAN] Unit ID:', unitId, 'Page:', page);
 
             // Disable button, show spinner
             $btn.prop('disabled', true);
@@ -267,16 +264,13 @@
                     $btn.find('.spinner-border').addClass('d-none');
                 }
             });
-            console.log('[CKAN] Swal.fire completed');
         });
 
         async function processCkanSequential(unitId, unitName, page) {
             try {
-                console.log('[CKAN] Starting sequential process for unit:', unitId);
                 // Step 1: Get elements list
                 $('#ckan-progress-text').text('Mengambil daftar element...');
                 const initUrl = `/sendckan/${unitId}?page=${page}`;
-                console.log('[CKAN] Fetching init:', initUrl);
                 const initResponse = await fetch(initUrl, {
                     method: 'POST',
                     headers: {
@@ -288,7 +282,6 @@
                 });
 
                 const initData = await initResponse.json();
-                console.log('[CKAN] Init response:', initData);
                 if (!initData.success) {
                     throw new Error(initData.message || 'Gagal memulai sinkronisasi');
                 }
@@ -311,7 +304,6 @@
 
                     // Call API for this element
                     const elementUrl = `/sendckan/element/${unitId}`;
-                    console.log('[CKAN] Processing element:', element.nama, 'URL:', elementUrl);
                     const elementResponse = await fetch(elementUrl, {
                         method: 'POST',
                         headers: {
@@ -328,7 +320,6 @@
                     });
 
                     const elementData = await elementResponse.json();
-                    console.log('[CKAN] Element response:', elementData);
 
                     // Build result item
                     const statusClass = elementData.success ? 'list-group-item-success' : 'list-group-item-danger';
