@@ -96,13 +96,15 @@ class HomeController extends Controller
             $subElementTahunCounts = SubElementTahun::select(
                 'unit.id as unit_id',
                 'unit.nama_singkat as unit_nama',
-                DB::raw('COALESCE(SUM(sub_element_tahun.nilai), 0) as total_nilai')
+                DB::raw('COUNT(DISTINCT sub_element.id) as total_filled')
             )
                 ->join('sub_element', 'sub_element_tahun.sub_element_id', '=', 'sub_element.id')
                 ->join('element', 'sub_element.element_id', '=', 'element.id')
                 ->join('unit', 'element.unit_id', '=', 'unit.id')
                 ->whereIn('unit.id', $unitIds)
                 ->groupBy('unit.id', 'unit.nama_singkat')
+                ->orderByDesc('total_filled')
+                ->limit(10)
                 ->get()
                 ->keyBy('unit_id');
 
@@ -110,7 +112,7 @@ class HomeController extends Controller
                 $total = $subElementTahunCounts->get($unit->id);
                 $grafikGroup[] = [
                     'country' => $unit->nama_singkat ?: $unit->nama,
-                    'visits' => $total ? (float) $total->total_nilai : 0,
+                    'visits' => $total ? (int) $total->total_filled : 0,
                 ];
             }
         }

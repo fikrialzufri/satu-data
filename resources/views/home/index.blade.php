@@ -252,33 +252,38 @@
         </section>
 
         <section class="mb-4">
-            <div class="public-content-card mb-4">
-                <div class="public-card-heading">
-                    <div>
-                        <h3>Unit data yang terkumpulkan</h3>
-                        <p>Ringkasan nilai data menurut unit kerja pada tahun {{ $tahunGrafik }}.</p>
+            <div class="row">
+                <div class="col-lg-8 mb-4 mb-lg-0">
+                    <div class="public-content-card h-100">
+                        <div class="public-card-heading">
+                            <div>
+                                <h3>Top 10 Unit Data Terisi</h3>
+                                <p>Unit dengan sub-element paling banyak terisi.</p>
+                            </div>
+                            <span class="public-stat-icon"><i class="fas fa-chart-pie"></i></span>
+                        </div>
+                        <div class="public-chart-shell public-chart-shell-element">
+                            <canvas id="line_chart" height="400"></canvas>
+                        </div>
                     </div>
-                    <span class="public-stat-icon"><i class="fas fa-chart-line"></i></span>
                 </div>
-                <div class="public-chart-shell public-chart-shell-element">
-                    <canvas id="line_chart" height="900"></canvas>
-                </div>
-            </div>
-
-            <div class="public-content-card">
-                <div class="public-card-heading">
-                    <div>
-                        <h3>Aktivitas CKAN</h3>
-                        <p>Perbandingan kunjungan dataset berdasarkan periode.</p>
+                <div class="col-lg-4">
+                    <div class="public-content-card h-100">
+                        <div class="public-card-heading">
+                            <div>
+                                <h3>Pengunjung SISMUT</h3>
+                                <p>Perbandingan kunjungan berdasarkan periode.</p>
+                            </div>
+                            <span class="public-stat-icon"><i class="fas fa-globe-asia"></i></span>
+                        </div>
+                        <div class="public-chart-shell public-chart-shell-ckan">
+                            <canvas id="ckan_chart" height="300"></canvas>
+                        </div>
+                        <div class="public-chart-note">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Total kunjungan dihitung dari akses ke SISMUT/Satu Data.
+                        </div>
                     </div>
-                    <span class="public-stat-icon"><i class="fas fa-globe-asia"></i></span>
-                </div>
-                <div class="public-chart-shell public-chart-shell-ckan">
-                    <div id="ckan_chart"></div>
-                </div>
-                <div class="public-chart-note">
-                    <i class="fas fa-info-circle mr-1"></i>
-                    Total kunjungan dihitung dari seluruh data yang tercatat di CKAN.
                 </div>
             </div>
         </section>
@@ -320,9 +325,6 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('plugins/amcharts/amcharts.js') }}"></script>
-    <script src="{{ asset('plugins/amcharts/serial.js') }}"></script>
-    <script src="{{ asset('plugins/amcharts/themes/light.js') }}"></script>
     <script src="{{ asset('template/plugins/chart.js/Chart.min.js') }}"></script>
     <script>
         var grafikGroup = @json($grafikGroupForChart);
@@ -409,20 +411,68 @@
             renderDirectory();
         });
 
-        // Chart.js - Horizontal Bar Chart for Unit Data
+        // Chart.js - Pie Chart for Top 10 Unit Data
         if (document.getElementById('line_chart')) {
             var ctx = document.getElementById('line_chart').getContext('2d');
-            var labels = grafikGroup.map(function(d) { return d.country; });
-            var values = grafikGroup.map(function(d) { return d.visits; });
+            // Filter out zero values for pie chart
+            var filtered = grafikGroup.filter(function(d) { return d.visits > 0; });
+            var labels = filtered.map(function(d) { return d.country; });
+            var values = filtered.map(function(d) { return d.visits; });
+            var colors = [
+                '#0f766e', '#14b8a6', '#0d9488', '#0f766e', '#115e59',
+                '#064e3b', '#047857', '#059669', '#10b981', '#34d399'
+            ];
 
             new Chart(ctx, {
-                type: 'horizontalBar',
+                type: 'pie',
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Total Nilai',
                         data: values,
-                        backgroundColor: '#0f766e',
+                        backgroundColor: colors.slice(0, values.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    legend: {
+                        display: true,
+                        position: 'right',
+                        labels: {
+                            fontSize: 11,
+                            color: '#536b65',
+                            padding: 15,
+                            boxWidth: 12
+                        }
+                    },
+                    tooltips: {
+                        callbacks: {
+                            label: function(item, data) {
+                                var value = data.datasets[0].data[item.index];
+                                var label = data.labels[item.index];
+                                return label + ': ' + value.toLocaleString('id-ID') + ' data';
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        if (document.getElementById('ckan_chart')) {
+            var ctx = document.getElementById('ckan_chart').getContext('2d');
+            var labels = ckanChartData.map(function(d) { return d.period; });
+            var values = ckanChartData.map(function(d) { return d.visitors; });
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pengunjung',
+                        data: values,
+                        backgroundColor: '#f59e0b',
                         borderWidth: 0
                     }]
                 },
@@ -433,6 +483,10 @@
                     scales: {
                         xAxes: [{
                             gridLines: { display: false },
+                            ticks: { fontSize: 11, color: '#536b65' }
+                        }],
+                        yAxes: [{
+                            gridLines: { display: false },
                             ticks: { 
                                 beginAtZero: true, 
                                 fontSize: 11, 
@@ -441,64 +495,17 @@
                                     return value.toLocaleString('id-ID');
                                 }
                             }
-                        }],
-                        yAxes: [{
-                            gridLines: { display: false },
-                            ticks: { fontSize: 12, color: '#536b65' }
                         }]
                     },
                     tooltips: {
                         callbacks: {
                             label: function(item) {
-                                return 'Nilai: ' + item.xLabel.toLocaleString('id-ID');
+                                return 'Pengunjung: ' + item.yLabel.toLocaleString('id-ID');
                             }
                         }
                     },
-                    layout: { padding: { left: 10, right: 30, top: 10, bottom: 10 } }
+                    layout: { padding: { left: 10, right: 20, top: 10, bottom: 10 } }
                 }
-            });
-        }
-
-        if (document.getElementById('ckan_chart')) {
-            AmCharts.makeChart('ckan_chart', {
-                type: 'serial',
-                dataProvider: ckanChartData,
-                categoryField: 'period',
-                startDuration: .7,
-                fontFamily: 'Nunito Sans',
-                graphs: [{
-                    valueField: 'visitors',
-                    type: 'column',
-                    fillAlphas: .92,
-                    lineAlpha: 0,
-                    fillColors: '#f59e0b',
-                    columnWidth: .55,
-                    labelText: '[[value]]',
-                    labelPosition: 'top',
-                    balloonText: '<b>[[category]]</b><br>Kunjungan: <b>[[value]]</b>'
-                }],
-                categoryAxis: {
-                    gridAlpha: 0,
-                    axisAlpha: 0,
-                    tickLength: 0,
-                    fontSize: 11,
-                    color: '#536b65'
-                },
-                valueAxes: [{
-                    gridAlpha: .08,
-                    axisAlpha: 0,
-                    minimum: 0,
-                    fontSize: 10,
-                    color: '#8a9d97'
-                }],
-                chartCursor: {
-                    cursorAlpha: 0,
-                    zoomable: false
-                },
-                marginTop: 22,
-                marginRight: 6,
-                marginLeft: 6,
-                marginBottom: 12
             });
         }
 
