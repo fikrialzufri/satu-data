@@ -147,5 +147,19 @@
                 </div>
             @endforelse
         </section>
+
+        <style>
+            .data-basic-table,
+            .data-basic-table th,
+            .data-basic-table td,
+            .data-basic-element-link,
+            .element-code,
+            .data-basic-unit-name,
+            .element-tag,
+            .data-basic-count,
+            .data-basic-number {
+                font-size: 16px !important;
+            }
+        </style>
     </main>
 @endsection
