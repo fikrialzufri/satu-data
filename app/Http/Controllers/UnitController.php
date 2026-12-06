@@ -514,7 +514,7 @@ class UnitController extends Controller
 
         $page = request()->get('page');
 
-        $apiURL = env('CKAN_ENDPOINT') . '/api/action/organization_create';
+        $apiURL = config('services.ckan.endpoint') . '/api/action/organization_create';
 
         // POST Data
         $postInput = [
@@ -525,7 +525,7 @@ class UnitController extends Controller
 
         // Headers
         $headers = [
-            'Authorization' => env('CKAN_AUTH'),
+            'Authorization' => 'Bearer ' . config('services.ckan.api_key'),
             'Content-Type' => 'application/json',
         ];
 

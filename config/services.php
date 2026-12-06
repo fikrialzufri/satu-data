@@ -31,8 +31,9 @@ return [
     ],
 
     'ckan' => [
+        'endpoint' => env('CKAN_ENDPOINT'),
         'visitor_endpoint' => env('CKAN_VISITOR_ENDPOINT'),
-        'api_key' => env('CKAN_API_KEY'),
+        'api_key' => env('CKAN_API_TOKEN'),
         'timeout' => env('CKAN_TIMEOUT', 10),
         'shared_secret' => env('CKAN_SHARED_SECRET'),
     ],
