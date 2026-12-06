@@ -11,6 +11,7 @@ use App\Models\SubElementTahun;
 use App\Models\KategoriInfografik;
 use App\Models\Infografik;
 use App\Models\Element;
+use App\Models\PageVisit;
 use App\Services\CkanService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -121,6 +122,19 @@ class HomeController extends Controller
         $pekerjaanCount = 0;
         $rekananCount = 0;
 
+        $sismutVisitorTotals = PageVisit::getTotals(['daily', 'monthly', 'yearly']);
+
+        $sismutChartData = collect([
+            'daily' => 'Harian',
+            'monthly' => 'Bulanan',
+            'yearly' => 'Tahunan',
+        ])->map(function ($label, $key) use ($sismutVisitorTotals) {
+            return [
+                'period' => $label,
+                'visitors' => (float) ($sismutVisitorTotals[$key] ?? 0),
+            ];
+        })->values()->all();
+
         $ckanVisitors = $this->ckanService->getVisitorStats();
         $ckanVisitorTotals = collect($ckanVisitors)->map(function ($items) {
             return optional($items)->sum('count') ?? 0;
@@ -171,6 +185,7 @@ class HomeController extends Controller
             'ckanVisitors',
             'ckanVisitorTotals',
             'ckanChartData',
+            'sismutChartData',
             'tahunGrafik',
             'imageBanner',
             'kategoriInfografik',

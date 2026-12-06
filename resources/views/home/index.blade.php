@@ -328,6 +328,7 @@
     <script src="{{ asset('template/plugins/chart.js/Chart.min.js') }}"></script>
     <script>
         var grafikGroup = @json($grafikGroupForChart);
+        var sismutChartData = @json($sismutChartData);
         var ckanChartData = @json($ckanChartData);
 
         function activateDirectoryTab(activeKey, shouldScroll) {
@@ -437,14 +438,43 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    title: {
+                        display: true,
+                        text: 'Top 10 Unit Data Terisi',
+                        fontSize: 16,
+                        fontColor: '#2d3748',
+                        fontStyle: 'bold',
+                        padding: 20
+                    },
                     legend: {
                         display: true,
                         position: 'right',
                         labels: {
                             fontSize: 11,
                             color: '#536b65',
-                            padding: 15,
-                            boxWidth: 12
+                            padding: 12,
+                            boxWidth: 14,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            generateLabels: function(chart) {
+                                var data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    return data.labels.map(function(label, i) {
+                                        var value = data.datasets[0].data[i];
+                                        var total = data.datasets[0].data.reduce(function(a, b) { return a + b; }, 0);
+                                        var percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                        return {
+                                            text: (i + 1) + '. ' + label + ' - ' + value.toLocaleString('id-ID') + ' data (' + percentage + '%)',
+                                            fillStyle: data.datasets[0].backgroundColor[i],
+                                            strokeStyle: '#fff',
+                                            lineWidth: 2,
+                                            hidden: false,
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
                         }
                     },
                     tooltips: {
@@ -452,7 +482,9 @@
                             label: function(item, data) {
                                 var value = data.datasets[0].data[item.index];
                                 var label = data.labels[item.index];
-                                return label + ': ' + value.toLocaleString('id-ID') + ' data';
+                                var total = data.datasets[0].data.reduce(function(a, b) { return a + b; }, 0);
+                                var percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                return label + ': ' + value.toLocaleString('id-ID') + ' data (' + percentage + '%)';
                             }
                         }
                     }
@@ -462,8 +494,8 @@
 
         if (document.getElementById('ckan_chart')) {
             var ctx = document.getElementById('ckan_chart').getContext('2d');
-            var labels = ckanChartData.map(function(d) { return d.period; });
-            var values = ckanChartData.map(function(d) { return d.visitors; });
+            var labels = sismutChartData.map(function(d) { return d.period; });
+            var values = sismutChartData.map(function(d) { return d.visitors; });
 
             new Chart(ctx, {
                 type: 'bar',
