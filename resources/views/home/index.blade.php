@@ -261,7 +261,7 @@
                     <span class="public-stat-icon"><i class="fas fa-chart-line"></i></span>
                 </div>
                 <div class="public-chart-shell public-chart-shell-element">
-                    <div id="line_chart"></div>
+                    <canvas id="line_chart" height="400"></canvas>
                 </div>
             </div>
 
@@ -323,6 +323,7 @@
     <script src="{{ asset('plugins/amcharts/amcharts.js') }}"></script>
     <script src="{{ asset('plugins/amcharts/serial.js') }}"></script>
     <script src="{{ asset('plugins/amcharts/themes/light.js') }}"></script>
+    <script src="{{ asset('template/plugins/chart.js/Chart.min.js') }}"></script>
     <script>
         var grafikGroup = @json($grafikGroupForChart);
         var ckanChartData = @json($ckanChartData);
@@ -408,50 +409,46 @@
             renderDirectory();
         });
 
+        // Chart.js - Horizontal Bar Chart for Unit Data
         if (document.getElementById('line_chart')) {
-            AmCharts.makeChart('line_chart', {
-                type: 'serial',
-                dataProvider: grafikGroup,
-                categoryField: 'country',
-                rotate: false,
-                startDuration: .7,
-                fontFamily: 'Nunito Sans',
-                graphs: [{
-                    valueField: 'visits',
-                    type: 'column',
-                    fillAlphas: .9,
-                    lineAlpha: 0,
-                    fillColors: '#0f766e',
-                    balloonText: '<b>[[category]]</b><br>Nilai: <b>[[value]]</b>'
-                }],
-                categoryAxis: {
-                    gridAlpha: 0,
-                    axisAlpha: 0,
-                    tickLength: 0,
-                    fontSize: 11,
-                    color: '#536b65',
-                    labelRotation: 45,
-                    autoWrap: true,
-                    labelWrap: true,
-                    truncateLabels: false
+            var ctx = document.getElementById('line_chart').getContext('2d');
+            var labels = grafikGroup.map(function(d) { return d.country; });
+            var values = grafikGroup.map(function(d) { return d.visits; });
+
+            new Chart(ctx, {
+                type: 'horizontalBar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Nilai',
+                        data: values,
+                        backgroundColor: '#0f766e',
+                        borderWidth: 0
+                    }]
                 },
-                valueAxes: [{
-                    gridAlpha: .08,
-                    axisAlpha: 0,
-                    minimum: 0,
-                    fontSize: 10,
-                    color: '#8a9d97',
-                    title: 'Total Nilai'
-                }],
-                chartCursor: {
-                    cursorAlpha: 0,
-                    zoomable: false,
-                    categoryBalloonEnabled: false
-                },
-                marginTop: 20,
-                marginRight: 30,
-                marginLeft: 60,
-                marginBottom: 150
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    legend: { display: false },
+                    scales: {
+                        xAxes: [{
+                            gridLines: { display: false },
+                            ticks: { beginAtZero: true, fontSize: 10, color: '#8a9d97' }
+                        }],
+                        yAxes: [{
+                            gridLines: { display: false },
+                            ticks: { fontSize: 11, color: '#536b65', callback: function(value) { return value; } }
+                        }]
+                    },
+                    tooltips: {
+                        callbacks: {
+                            label: function(item) {
+                                return 'Nilai: ' + item.xLabel.toLocaleString();
+                            }
+                        }
+                    },
+                    layout: { padding: { left: 10, right: 20, top: 10, bottom: 10 } }
+                }
             });
         }
 
