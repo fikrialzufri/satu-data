@@ -255,13 +255,13 @@
             <div class="public-content-card mb-4">
                 <div class="public-card-heading">
                     <div>
-                        <h3>Element data yang terkumpulkan</h3>
+                        <h3>Unit data yang terkumpulkan</h3>
                         <p>Ringkasan nilai data menurut unit kerja pada tahun {{ $tahunGrafik }}.</p>
                     </div>
                     <span class="public-stat-icon"><i class="fas fa-chart-line"></i></span>
                 </div>
                 <div class="public-chart-shell public-chart-shell-element">
-                    <canvas id="line_chart" height="500"></canvas>
+                    <canvas id="line_chart" height="900"></canvas>
                 </div>
             </div>
 
