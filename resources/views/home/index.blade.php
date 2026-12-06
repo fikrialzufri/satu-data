@@ -204,9 +204,12 @@
                                                 alt="Logo SISMUT" loading="lazy">
                                         @endif
                                     </span>
-                                    <small>{{ $item->has_element_count }} element data</small>
-                                    <strong>{{ $item->nama_singkat ?: $item->nama }}</strong>
-                                    <span>{{ $item->nama }} <i class="fas fa-arrow-right ml-1"></i></span>
+                                    <strong class="d-block mb-1">{{ $item->nama_singkat ?: $item->nama }}</strong>
+                                    <small class="text-white-50">{{ $item->nama }}</small>
+                                    <div class="mt-2 pt-2 border-top border-white-25">
+                                        <span class="font-weight-bold text-white" style="font-size: 1.1rem;">{{ number_format($item->total_filled ?? 0, 0, ',', '.') }}</span>
+                                        <span class="text-white-50 ml-1" style="font-size: 0.75rem;">data terisi</span>
+                                    </div>
                                 </a>
                             </div>
                         </div>

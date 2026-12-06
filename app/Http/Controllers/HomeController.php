@@ -91,10 +91,27 @@ class HomeController extends Controller
             ->orderBy('nama')
             ->get();
 
+        $unitFilledMap = [];
         $grafikGroup = [];
         $allUnitsData = [];
         $unitIds = $dataUnitAll->pluck('id')->toArray();
         if (!empty($unitIds)) {
+            $filledCounts = SubElementTahun::select(
+                'unit.id as unit_id',
+                DB::raw('COUNT(DISTINCT sub_element.id) as total_filled')
+            )
+                ->join('sub_element', 'sub_element_tahun.sub_element_id', '=', 'sub_element.id')
+                ->join('element', 'sub_element.element_id', '=', 'element.id')
+                ->join('unit', 'element.unit_id', '=', 'unit.id')
+                ->whereIn('unit.id', $unitIds)
+                ->groupBy('unit.id')
+                ->get()
+                ->keyBy('unit_id');
+
+            foreach ($dataUnitAll as $unit) {
+                $filled = $filledCounts->get($unit->id);
+                $unit->total_filled = $filled ? (int) $filled->total_filled : 0;
+            }
             $topUnits = SubElementTahun::select(
                 'unit.id as unit_id',
                 'unit.nama_singkat as unit_nama',
