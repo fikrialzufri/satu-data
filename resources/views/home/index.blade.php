@@ -261,7 +261,7 @@
                     <span class="public-stat-icon"><i class="fas fa-chart-line"></i></span>
                 </div>
                 <div class="public-chart-shell public-chart-shell-element">
-                    <canvas id="line_chart" height="400"></canvas>
+                    <canvas id="line_chart" height="500"></canvas>
                 </div>
             </div>
 
@@ -433,21 +433,28 @@
                     scales: {
                         xAxes: [{
                             gridLines: { display: false },
-                            ticks: { beginAtZero: true, fontSize: 10, color: '#8a9d97' }
+                            ticks: { 
+                                beginAtZero: true, 
+                                fontSize: 11, 
+                                color: '#8a9d97',
+                                callback: function(value) {
+                                    return value.toLocaleString('id-ID');
+                                }
+                            }
                         }],
                         yAxes: [{
                             gridLines: { display: false },
-                            ticks: { fontSize: 11, color: '#536b65', callback: function(value) { return value; } }
+                            ticks: { fontSize: 12, color: '#536b65' }
                         }]
                     },
                     tooltips: {
                         callbacks: {
                             label: function(item) {
-                                return 'Nilai: ' + item.xLabel.toLocaleString();
+                                return 'Nilai: ' + item.xLabel.toLocaleString('id-ID');
                             }
                         }
                     },
-                    layout: { padding: { left: 10, right: 20, top: 10, bottom: 10 } }
+                    layout: { padding: { left: 10, right: 30, top: 10, bottom: 10 } }
                 }
             });
         }
