@@ -2,21 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Exports\ExportElement;
-use App\Imports\ElementImport;
 use App\Models\Element;
 use App\Models\Group;
 use App\Models\JenisData;
+use App\Models\SubElement;
 use App\Models\Unit;
 use App\Traits\CrudTrait;
 use Illuminate\Http\Request;
 use DB;
 use Excel;
-use Auth;
 use Str;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Satuan;
 use Carbon\Carbon;
+use Auth;
 
 class ElementController extends Controller
 {
@@ -25,11 +25,11 @@ class ElementController extends Controller
     public function __construct()
     {
         $this->route = 'element';
-        $this->kelipatan = 12;
-        $this->middleware('permission:view-' . $this->route, ['only' => ['show']]);
-        $this->middleware('permission:create-' . $this->route, ['only' => ['create', 'store']]);
-        $this->middleware('permission:edit-' . $this->route, ['only' => ['edit', 'update']]);
-        $this->middleware('permission:delete-' . $this->route, ['only' => ['delete']]);
+        $this->sort = 'kode';
+        $this->middleware('permission:view-element', ['only' => ['index', 'show']]);
+        $this->middleware('permission:create-element', ['only' => ['create', 'store']]);
+        $this->middleware('permission:edit-element', ['only' => ['edit', 'update']]);
+        $this->middleware('permission:delete-element', ['only' => ['delete']]);
     }
 
     public function configHeaders()
@@ -41,145 +41,123 @@ class ElementController extends Controller
             ],
             [
                 'name'    => 'nama',
-                'alias'    => 'Nama Element',
+                'alias'    => 'Nama',
             ],
             [
                 'name'    => 'group',
-                'alias'    => 'Urusan',
+                'alias'    => 'Group',
             ],
             [
                 'name'    => 'jenis_data',
                 'alias'    => 'Jenis Data',
-            ]
+            ],
         ];
     }
     public function configSearch()
     {
-        return [
-            [
-                'name'    => 'nama',
-                'input'    => 'text',
-                'alias'    => 'Nama Element',
-                'value'    => null
-            ],
-        ];
-    }
-    public function configForm()
-    {
-
-        $unit_id = $this->unitIdForCurrentUser(request()->get('unit_id'));
-        $checkUnit = Unit::where('id', $unit_id)->first();
-
-        if ($checkUnit) {
+        $unit_id =  auth()->user()->id_unit;
+        if ($unit_id) {
             return [
-                [
-                    'name'    => 'kode',
-                    'input'    => 'text',
-                    'alias'    => 'Kode',
-                    'validasi'    => ['required', 'unique', 'min:1'],
-                ],
                 [
                     'name'    => 'nama',
                     'input'    => 'text',
                     'alias'    => 'Nama',
-                    'validasi'    => ['required', 'unique', 'min:1'],
+                    'value'    => null
                 ],
-
                 [
-                    'name'    => 'group_id',
+                    'name'    => 'group',
                     'input'    => 'combo',
-                    'alias'    => 'Urusan',
-                    'value' => $this->combobox('Group'),
-                    'validasi'    => ['required'],
+                    'alias'    => 'Group',
+                    'value' => $this->combobox('Group', 'unit_id', '=', $unit_id),
                 ],
                 [
                     'name'    => 'jenis_data_id',
                     'input'    => 'combo',
                     'alias'    => 'Jenis Data',
                     'value' => $this->combobox('JenisData'),
-                    'validasi'    => ['required'],
-                ],
-                [
-                    'name'    => 'keterangan',
-                    'input'    => 'textarea',
-                    'alias'    => 'Keterangan',
-                ],
-                [
-                    'name'    => 'dokumentasi',
-                    'input'    => 'textarea',
-                    'alias'    => 'Dokumentasi',
-                ],
-                [
-                    'name'    => 'metadata_pdf',
-                    'input'    => 'file',
-                    'alias'    => 'Metadata (PDF)',
-                    'accept'   => 'application/pdf',
-                ],
-                [
-                    'name'    => 'unit_id',
-                    'input'    => 'hidden',
-                    'alias'    => 'unit_id',
-                    'value' => $unit_id,
                 ],
             ];
         } else {
             return [
                 [
-                    'name'    => 'kode',
-                    'input'    => 'text',
-                    'alias'    => 'Kode',
-                    'validasi'    => ['required', 'unique', 'min:1'],
-                ],
-                [
                     'name'    => 'nama',
                     'input'    => 'text',
                     'alias'    => 'Nama',
-                    'validasi'    => ['required', 'min:1'],
+                    'value'    => null
                 ],
                 [
-                    'name'    => 'unit_id',
+                    'name'    => 'group',
                     'input'    => 'combo',
-                    'alias'    => 'Unit',
-                    'value' => $this->combobox('Unit'),
-                    'validasi'    => ['required']
-                ],
-                [
-                    'name'    => 'group_id',
-                    'input'    => 'combo',
-                    'alias'    => 'Urusan',
+                    'alias'    => 'Group',
                     'value' => $this->combobox('Group'),
-                    'validasi'    => ['required'],
                 ],
                 [
                     'name'    => 'jenis_data_id',
                     'input'    => 'combo',
                     'alias'    => 'Jenis Data',
                     'value' => $this->combobox('JenisData'),
-                    'validasi'    => ['required'],
-                ],
-                [
-                    'name'    => 'keterangan',
-                    'input'    => 'textarea',
-                    'alias'    => 'Keterangan',
-                ],
-                [
-                    'name'    => 'dokumentasi',
-                    'input'    => 'textarea',
-                    'alias'    => 'Dokumentasi',
-                ],
-                [
-                    'name'    => 'metadata_pdf',
-                    'input'    => 'file',
-                    'alias'    => 'Metadata (PDF)',
-                    'accept'   => 'application/pdf',
                 ],
             ];
         }
     }
+    public function configForm()
+    {
+        $unit_id =  $unit_id = request()->get('unit_id');
+        if ($unit_id) {
+            $unit = Unit::find($unit_id);
+            if ($unit) {
+                $unit = $unit->nama;
+            }
+        }
+
+        return [
+            [
+                'name'    => 'kode',
+                'input'    => 'text',
+                'alias'    => 'Kode',
+                'validasi'    => ['required', 'min:1'],
+            ],
+            [
+                'name'    => 'nama',
+                'input'    => 'text',
+                'alias'    => 'Nama',
+                'validasi'    => ['required', 'min:1'],
+            ],
+            [
+                'name'    => 'group',
+                'input'    => 'combo',
+                'alias'    => 'Group',
+                'value' => $this->combobox('Group', 'unit_id', '=', $unit_id),
+                'validasi'    => ['required'],
+            ],
+            [
+                'name'    => 'jenis_data_id',
+                'input'    => 'combo',
+                'alias'    => 'Jenis Data',
+                'value' => $this->combobox('JenisData'),
+                'validasi'    => ['required'],
+            ],
+            [
+                'name'    => 'keterangan',
+                'input'    => 'textarea',
+                'alias'    => 'Keterangan',
+            ],
+            [
+                'name'    => 'dokumentasi',
+                'input'    => 'textarea',
+                'alias'    => 'Dokumentasi',
+            ],
+            [
+                'name'    => 'unit_id',
+                'input'    => 'hidden',
+                'alias'    => 'unit_id',
+                'value' => $unit_id,
+            ],
+        ];
+    }
 
     public function index()
     {
-
         //nama title
         if (!isset($this->title)) {
             $title =  ucwords($this->route);
@@ -231,9 +209,9 @@ class ElementController extends Controller
             $hasilSearch[$val['name']] = $search[$key];
 
             if ($search[$key]) {
-                if ($val['input'] != 'daterange') {
+                if ($val['input'] != 'daterange' && $val['input'] != 'year') {
                     # code...
-                    $searchValues[$key] = preg_split('/\s+/', $search[$key], -1, PREG_SPLIT_NO_EMPTY);
+                    $searchValues[$key] = preg_split('/\\s+/', $search[$key], -1, PREG_SPLIT_NO_EMPTY);
 
                     if (count($searchValues[$key]) == 1) {
                         foreach ($searchValues[$key] as $index => $value) {
@@ -276,18 +254,6 @@ class ElementController extends Controller
                     if (count($queryArray) > 0) {
                         $query->where($queryArray);
                     }
-                } else {
-                    $date = explode(' - ', request()->input($val['name']));
-                    $start = Carbon::parse($date[0])->format('Y-m-d') . ' 00:00:01';
-                    $end = Carbon::parse($date[1])->format('Y-m-d') . ' 23:59:59';
-                    $query = $query->whereBetween(DB::raw('DATE(' . $val['name'] . ')'), array($start, $end));
-
-                    $export .= 'from=' . $start . '&to=' . $end;
-                    $countAll = $countAll + 1;
-                }
-
-                if ($countAll == 0) {
-                    $query->where('id',  "");
                 }
             }
             $export .= $val['name'] . '=' . $search[$key] . '&';
@@ -303,38 +269,14 @@ class ElementController extends Controller
                 $query->where('user_id', Auth::user()->id);
             }
         }
-        $unit_id = request()->get('unit_id');
+
+        $unit_id = $this->unitIdForCurrentUser(request()->get('unit_id'));
         $selectedUnit = null;
-        if (Auth::user()) {
-            if ($this->isGlobalAdministrator()) {
-
-
-                $unit_id = request()->get('unit_id');
-                if ($unit_id) {
-                    $query = $query->where('unit_id', $unit_id);
-                    $selectedUnit = Unit::find($unit_id);
-                    if ($selectedUnit) {
-                        $title =  ucwords($this->route) . " - " . $selectedUnit->nama;
-                    }
-                }
-            } else {
-                $unit_id =  auth()->user()->id_unit;
-                if ($unit_id) {
-                    $query->where('unit_id', $unit_id);
-                } else {
-                    $query->whereIn('unit_id', []);
-                }
-            }
-        } else {
-            $unit_id =  request()->get('unit_id');
-            if ($unit_id) {
-                $query->where('unit_id', $unit_id);
-            }
-        }
-
-        if (!$selectedUnit && $unit_id) {
+        if ($unit_id) {
+            $query->where('unit_id', $unit_id);
             $selectedUnit = Unit::find($unit_id);
         }
+
         if ($this->sort) {
             if ($this->desc) {
                 $data = $query->orderBy($this->sort, $this->desc);
@@ -342,14 +284,21 @@ class ElementController extends Controller
                 $data = $query->orderBy($this->sort);
             }
         }
+
         //mendapilkan data model setelah query pencarian
+
         if ($paginate) {
+            // return $data = $query->toSql();
             $data = $query->paginate($paginate);
         } else {
             $data = $query->get();
         }
 
-        // return $button;
+        $year = Carbon::now()->year;
+        if (request()->get('tahun') != null) {
+            $year = request()->get('tahun');
+        }
+
         $template = 'element.index';
         // return  $data;
 
@@ -399,7 +348,7 @@ class ElementController extends Controller
         $countColomFooter = $this->countColomFooter($count);
         // $hasValue = $this->hasValue;
 
-        $unit_id = $this->unitIdForCurrentUser(request()->get('unit_id'));
+        $unit_id = request()->get('unit_id');
         if ($unit_id) {
             $unit = Unit::find($unit_id);
             if ($unit) {
@@ -407,6 +356,7 @@ class ElementController extends Controller
                 $title = "Tambah " . ucwords($this->route) . " - " . $unit;
             }
         }
+
 
         return view('template.form', compact(
             'title',
@@ -432,32 +382,33 @@ class ElementController extends Controller
         ];
 
         $this->validate(request(), [
-            'kode' => "required|unique:element,kode,null,id,unit_id,$request->unit_id",
+            'kode' => "required|unique:element,kode,null,id,unit_id,$unitId",
             'nama' => "required",
-            'group_id' => "required",
+            'group' => "required",
+            'jenis_data_id' => "required",
             'unit_id' => "required",
-            'metadata_pdf' => 'nullable|file|mimes:pdf|max:10240',
         ], $messages);
+
 
         DB::beginTransaction();
         try {
-
             $element = new Element();
-            $element->kode =  $request->kode;
+            $element->kode = $request->kode;
             $element->nama = $request->nama;
-            $element->group_id = $request->group_id;
+            $element->group = $request->group;
             $element->jenis_data_id = $request->jenis_data_id;
             $element->keterangan = $request->keterangan;
             $element->dokumentasi = $request->dokumentasi;
             $element->unit_id = $unitId;
+            $element->user_id = auth()->user()->id;
             $element->save();
 
-            if ($request->hasFile('metadata_pdf')) {
-                $element->metadata_pdf = $this->storeMetadataPdf($request->file('metadata_pdf'), $element->id);
-                $element->save();
+            DB::commit();
+
+            if (env('CKAN_AUTO') === 'ON') {
+                $this->sendToCkan($element->id);
             }
 
-            DB::commit();
             return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
         } catch (\Throwable $th) {
             DB::rollback();
@@ -485,8 +436,11 @@ class ElementController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {
+    { //get dari post form
         $unitId = $this->unitIdForCurrentUser($request->input('unit_id'));
+        $this->ensureUnitAccess($unitId);
+        $request->merge(['unit_id' => $unitId]);
+
         $element = Element::find($id);
 
         if (!$element) {
@@ -494,184 +448,134 @@ class ElementController extends Controller
         }
 
         $this->ensureUnitAccess($element->unit_id);
-        $this->ensureUnitAccess($unitId);
-        $request->merge(['unit_id' => $unitId]);
 
         $messages = [
             'required' => ':attribute tidak boleh kosong',
-            'unique' => ':attribute tidak boleh sama',
-            'same' => 'Password dan konfirmasi password harus sama',
+            'unique' => ':attribute tidak boleh sama'
         ];
 
         $this->validate(request(), [
-            'kode' => "required|unique:element,kode,$id,id,unit_id,$request->unit_id",
+            'kode' => "required|unique:element,kode,$id,id,unit_id,$unitId",
             'nama' => "required",
-            'group_id' => "required",
+            'group' => "required",
+            'jenis_data_id' => "required",
             'unit_id' => "required",
-            'metadata_pdf' => 'nullable|file|mimes:pdf|max:10240',
         ], $messages);
 
 
         DB::beginTransaction();
         try {
-            $oldMetadataPath = $element->metadata_pdf;
-
             $element->kode =  $request->kode;
             $element->nama = $request->nama;
-            $element->group_id = $request->group_id;
+            $element->group = $request->group;
             $element->jenis_data_id = $request->jenis_data_id;
             $element->keterangan = $request->keterangan;
             $element->dokumentasi = $request->dokumentasi;
-            $element->unit_id = $unitId;
-
-            if ($request->hasFile('metadata_pdf')) {
-                $element->metadata_pdf = $this->storeMetadataPdf($request->file('metadata_pdf'), $element->id);
-            }
-
+            $element->unit_id =  $unitId;
+            $element->user_id = auth()->user()->id;
             $element->save();
 
-            if ($request->hasFile('metadata_pdf') && $oldMetadataPath) {
-                $this->deleteMetadataPdf($oldMetadataPath);
+            DB::commit();
+
+            if (env('CKAN_AUTO') === 'ON') {
+                $this->sendToCkan($element->id);
             }
 
-            DB::commit();
-            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
+            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element berhasil diubah')->with('Class', 'success');
         } catch (\Throwable $th) {
             DB::rollback();
-            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element gagal ditambah')->with('Class', 'danger');
+            return redirect()->route('element.index', "unit_id=" . $unitId)->with('message', 'Element gagal diubah')->with('Class', 'danger');
         }
     }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $element = Element::find($id);
-        if (!$element) {
-            return redirect()->route('element.index')->with('message', 'Element tidak ditemukan')->with('Class', 'danger');
-        }
-
-        $this->ensureUnitAccess($element->unit_id);
-
-        $metadataPath = $element->metadata_pdf;
-        $element->delete();
-
-        if ($metadataPath) {
-            $this->deleteMetadataPdf($metadataPath);
-        }
-
-        return redirect()->route('element.index', "unit_id=" . $element->unit_id)->with('message', 'Element berhasil dihapus')->with('Class', 'success');
-    }
-
-    public function metadata($id)
-    {
-        $element = Element::findOrFail($id);
-        $this->ensureUnitAccess($element->unit_id);
-
-        if (!$element->metadata_pdf || !Storage::disk('public')->exists($element->metadata_pdf)) {
-            abort(404);
-        }
-
-        return response()->file(Storage::disk('public')->path($element->metadata_pdf), [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . Str::slug($element->nama) . '-metadata.pdf"',
-        ]);
-    }
-
-    private function storeMetadataPdf($file, $elementId)
-    {
-        $filename = $elementId . '-' . Str::random(12) . '.pdf';
-
-        return $file->storeAs('metadata/elements', $filename, 'public');
-    }
-
-    private function deleteMetadataPdf($path)
-    {
-        if (Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
-    }
-
 
     public function import()
     {
         $title =  "Import " . ucwords($this->route);
         $action = route('element.import.post');
         $route = $this->route;
-        $listGroup = Group::orderBy('nama')->get();
-        $listJenisData = JenisData::orderBy('nama')->get();
-        $listUnit = Unit::orderBy('nama')->get();
-        $unit_id = $this->unitIdForCurrentUser(auth()->user()->id_unit);
+        $unit_id =  $unit_id = request()->get('unit_id');
+        if ($unit_id) {
+            $unit = Unit::find($unit_id);
+            if ($unit) {
+                $unit = $unit->nama;
+            }
+        }
         return view('element.import', compact(
             'title',
             'action',
-            'listGroup',
             'unit_id',
-            'listUnit',
-            'route',
-            'listJenisData'
+            'route'
         ));
     }
     public function importpost(Request $request)
     {
-        $unit_id = $this->unitIdForCurrentUser($request->input('unit_id'));
+        $unit_id = request()->get('unit_id');
         $this->ensureUnitAccess($unit_id);
-        $request->merge(['unit_id' => $unit_id]);
 
         $this->validate($request, [
             'file' => 'required|mimes:xls,xlsx',
-            'group_id' => 'required',
-            'jenis_data_id' => 'required',
         ]);
 
         DB::beginTransaction();
-        $group_id = $request->group_id;
-        $jenis_data_id = $request->jenis_data_id;
-        $unit_id = $request->unit_id;
+        $unit_id = request()->get('unit_id');
+        $group_id = request()->get('group_id');
+        $jenis_data_id = request()->get('jenis_data_id');
         $listElement = [];
 
         if ($request->hasFile('file')) {
-            $file = $request->file('file');
-            $element = Excel::toArray(new ElementImport, $file);
-
-            foreach ($element[0] as $key => $value) {
-                $listElement[$key] = [
-                    'kode' => $value[1],
-                    'nama' => $value[2],
-                    'keterangan' => $value[3],
-                    'dokumentasi' => $value[4],
-                ];
-            }
-
             try {
                 DB::commit();
+                $file = $request->file('file');
+                $element = Excel::toArray(new \App\Imports\ElementImport, $file);
+
+                foreach ($element[0] as $key => $value) {
+                    $listElement[$key] = [
+                        'kode' => $value[1],
+                        'nama' => $value[2],
+                        'keterangan' => $value[3],
+                        'dokumentasi' => $value[4],
+                    ];
+                }
                 $checkElement = [];
                 foreach ($listElement as $el => $value) {
-                    $checkElement[$el] = Element::where('kode', $value['kode'])->first();
+                    $checkElement[$el] = Element::where('kode', $value['kode'])->where('unit_id', $unit_id)->first();
+
                     if (!$checkElement[$el]) {
-                        $checkElement[$el] = new Element();
+                        if (auth()->user()->hasRole('superadmin') || auth()->user()->hasRole('admin')) {
+                            $checkElement[$el] = new Element();
+                            $checkElement[$el]->kode = $value['kode'];
+                            $checkElement[$el]->nama = $value['nama'];
+                            $checkElement[$el]->keterangan = $value['keterangan'];
+                            $checkElement[$el]->dokumentasi = $value['dokumentasi'];
+                            $checkElement[$el]->group_id = $group_id;
+                            $checkElement[$el]->jenis_data_id = $jenis_data_id;
+                            $checkElement[$el]->unit_id = $unit_id;
+                            $checkElement[$el]->user_id = Auth::user()->id;
+                            $checkElement[$el]->save();
+                        } else {
+                            if (auth()->user()->can("create-element")) {
+                                $checkElement[$el] = new Element();
+                                $checkElement[$el]->kode = $value['kode'];
+                                $checkElement[$el]->nama = $value['nama'];
+                                $checkElement[$el]->keterangan = $value['keterangan'];
+                                $checkElement[$el]->dokumentasi = $value['dokumentasi'];
+                                $checkElement[$el]->group_id = $group_id;
+                                $checkElement[$el]->jenis_data_id = $jenis_data_id;
+                                $checkElement[$el]->unit_id = $unit_id;
+                                $checkElement[$el]->user_id = Auth::user()->id;
+                                $checkElement[$el]->save();
+                            }
+                        }
                     }
-                    $checkElement[$el]->kode = $value['kode'];
-                    $checkElement[$el]->nama = $value['nama'];
-                    $checkElement[$el]->group_id = $group_id;
-                    $checkElement[$el]->jenis_data_id = $jenis_data_id;
-                    $checkElement[$el]->keterangan = $value['keterangan'];
-                    $checkElement[$el]->dokumentasi = $value['dokumentasi'];
-                    $checkElement[$el]->unit_id = $unit_id;
-                    $checkElement[$el]->save();
                 }
-                return redirect()->route($this->route . '.index')->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' Berhasil Import Roster')->with('Class', 'success');
+                return redirect()->route('element.index', "unit_id=" . $unit_id)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
             } catch (\Throwable $th) {
                 DB::rollback();
-                return redirect()->route($this->route . '.index')->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' Gagal Import Roster')->with('Class', 'danger');
+                return redirect()->route('element.index', "unit_id=" . $unit_id)->with('message', 'Element berhasil ditambah')->with('Class', 'success');
             }
         }
 
-        return redirect()->route($this->route . '.index')->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' Gagal Import Roster')->with('Class', 'dangger');
+        return redirect()->route($this->route . '.index')->with('message', 'Element Gagal Import Roster')->with('Class', 'dangger');
     }
 
     public function download()
@@ -691,64 +595,126 @@ class ElementController extends Controller
         $tahun2 = request()->get('tahun2', Carbon::now()->year);
 
         $namaUnit = $unit->nama;
-        return Excel::download(new ExportElement($id, $tahun1, $tahun2), 'Download Element ' . $namaUnit . ' - ' . Carbon::now()->format('d-m-Y') . '.xlsx');
+        return Excel::download(new \App\Exports\ExportElement($id, $tahun1, $tahun2), 'Download Element ' . $namaUnit . ' - ' . Carbon::now()->format('d-m-Y') . '.xlsx');
     }
 
-     /**
-     * Send CKAN.
+    /**
+     * Send CKAN - Kirim element + sub-elements ke sismut_sync_dataset.
      *
-     * @param  \App\Models\Dinamis
+     * @param  int  $id
      * @return \Illuminate\Http\Response
      */
     public function sendckan($id)
     {
-        $data = $this->model()->find($id);
+        $element = Element::findOrFail($id);
 
-        if (!$data) {
-            abort(404);
-        }
+        $this->ensureUnitAccess($element->unit_id);
 
-        $this->ensureUnitAccess($data->unit_id);
+        $unit = $element->hasUnit;
 
-        $page = request()->get('page');
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
 
-        $unit_id = $data->unit_id;
+        $subElements = SubElement::where('element_id', $id)->get();
 
-        $unit = Unit::find($unit_id);
-
-        $owner_org =  Str::slug($unit->nama_singkat);
-        $nama =  Str::slug($data->nama . $owner_org);
-        $title =  $data->nama;
-        $notes =  $data->keterangan;
-
-        $apiURL = config('services.ckan.endpoint') . '/api/action/package_create';
-
-        $postInput = [
-            'name' => $nama,
-            'title' => $title,
-            'aliases' => $title,
-            'notes' => $notes,
-            'owner_org' => $owner_org,
+        // 1. Buat definisi fields (kolom)
+        $fields = [
+            ['id' => 'kode', 'type' => 'text'],
+            ['id' => 'indikator', 'type' => 'text'],
+            ['id' => 'satuan', 'type' => 'text'],
+            ['id' => 'jenis', 'type' => 'text'],
+            ['id' => 'urusan', 'type' => 'text'],
         ];
 
-        // Headers
-        $headers = [
-                    'Authorization' => config('services.ckan.api_key'),
-                    'Content-Type' => 'application/json',
-                ];
-
-        $response = Http::withHeaders($headers)->post($apiURL, $postInput);
-
-        $statusCode = $response->status();
-        $responseBody = json_decode($response->getBody(), true);
-
-        if ($responseBody['success'] == false) {
-            return redirect()->route($this->route . '.index', "unit_id=" . $unit_id)->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' Sudah ada di CKAN')->with('Class', 'danger')->with('icon', 'error');
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $fields[] = ['id' => (string)$thn, 'type' => 'numeric'];
         }
 
-        return redirect()->route($this->route . '.index', "unit_id=" . $unit_id)->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' berhasil dikirim ke ckan')->with('Class', 'success')->with('icon', 'success');
+        // 2. Susun records data
+        $records = [];
+        foreach ($subElements as $item) {
+            $row = [
+                'kode' => $item->kode ?? '',
+                'indikator' => $item->nama,
+                'satuan' => $item->satuan,
+                'jenis' => $item->jenis,
+                'urusan' => $item->group ?? $element->nama,
+            ];
+
+            for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+                $row[(string)$thn] = $item->hasSubElementTahun($thn);
+            }
+
+            $records[] = $row;
+        }
+
+        if (empty($records)) {
+            return redirect()->back()->with('message', 'Tidak ada data sub-element untuk dikirim.')->with('Class', 'warning')->with('icon', 'warning');
+        }
+
+        // 3. Susun payload lengkap (mirip Postman collection)
+        $unitKode = Str::slug($unit->nama_singkat ?? $unit->nama);
+        $unitImageUrl = null;
+        if (isset($unit->image_url) && $unit->image_url) {
+            $unitImageUrl = $unit->image_url;
+        } elseif (isset($unit->logo_url) && $unit->logo_url) {
+            $unitImageUrl = $unit->logo_url;
+        } elseif ($unit->logo) {
+            $unitImageUrl = asset('storage/unit/thumbnail/' . $unit->logo);
+        }
+
+        $payload = [
+            'unit' => [
+                'kode' => $unitKode,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'topik' => $element->group ?? 'Umum',
+            'element' => [
+                'sismut_id' => $element->id,
+                'nama' => $element->nama,
+                'keterangan' => $element->keterangan ?? "Data {$element->nama} Kabupaten Mahakam Ulu",
+                'tahun_awal' => (int)$awalTahun,
+                'tahun_akhir' => (int)$akhirTahun,
+            ],
+            'fields' => $fields,
+            'records' => $records,
+            'primary_key' => ['kode']
+        ];
+
+        if ($unitImageUrl) {
+            $payload['unit']['image_url'] = $unitImageUrl;
+        }
+
+        // 4. Kirim ke CKAN endpoint sismut_sync_dataset
+        $apiUrl = config('services.ckan.endpoint') . '/api/3/action/sismut_sync_dataset';
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . config('services.ckan.api_key'),
+                'Content-Type'  => 'application/json',
+            ])->timeout(60)->post($apiUrl, $payload);
+
+            $body = $response->json();
+
+            if ($response->successful() && ($body['success'] ?? false)) {
+                $action = $body['result']['action'] ?? 'disinkronkan';
+                $message = "Dataset '{$element->nama}' berhasil {$action} ke Portal Satu Data CKAN.";
+                return redirect()->back()->with('message', $message)->with('Class', 'success')->with('icon', 'success');
+            }
+
+            $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
+            return redirect()->back()->with('message', "Gagal kirim: {$errMsg}")->with('Class', 'danger')->with('icon', 'error');
+        } catch (\Throwable $th) {
+            Log::error('Error send CKAN element', [
+                'element_id' => $element->id,
+                'error' => $th->getMessage(),
+                'trace' => $th->getTraceAsString()
+            ]);
+            return redirect()->back()->with('message', 'Error: ' . $th->getMessage())->with('Class', 'danger')->with('icon', 'error');
+        }
     }
-    
+
     public function model()
     {
         return new Element();

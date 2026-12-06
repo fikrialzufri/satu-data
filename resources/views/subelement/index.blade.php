@@ -500,57 +500,61 @@
 
 
     <script type="text/javascript">
-        $(document).ready(function() {
+            $(document).ready(function() {
 
-            $("#awal_tahun").datepicker({
-                format: " yyyy", // Notice the Extra space at the beginning
-                viewMode: "years",
-                minViewMode: "years"
-            });
-            $("#akhir_tahun").datepicker({
-                format: " yyyy", // Notice the Extra space at the beginning
-                viewMode: "years",
-                minViewMode: "years"
-            });
+                $("#awal_tahun").datepicker({
+                    format: " yyyy", // Notice the Extra space at the beginning
+                    viewMode: "years",
+                    minViewMode: "years"
+                });
+                $("#akhir_tahun").datepicker({
+                    format: " yyyy", // Notice the Extra space at the beginning
+                    viewMode: "years",
+                    minViewMode: "years"
+                });
 
-            // clear textSendCkanEror after awal_tahun change
-            $('#awal_tahun').on('change', function(e) {
-                $('#textSendCkanEror').html('');
-            });
-            $('#akhir_tahun').on('change', function(e) {
-                $('#textSendCkanEror').html('');
-            });
+                // clear textSendCkanEror after awal_tahun change
+                $('#awal_tahun').on('change', function(e) {
+                    $('#textSendCkanEror').html('');
+                });
+                $('#akhir_tahun').on('change', function(e) {
+                    $('#textSendCkanEror').html('');
+                });
 
-            // btnSendDataCkan click
-            $('#btnSendDataCkan').on('click', function(e) {
-                e.preventDefault();
-                var awal_tahun = $('#awal_tahun').val();
-                var akhir_tahun = $('#akhir_tahun').val();
+                // btnSendDataCkan click
+                $('#btnSendDataCkan').on('click', function(e) {
+                    e.preventDefault();
+                    var awal_tahun = $('#awal_tahun').val();
+                    var akhir_tahun = $('#akhir_tahun').val();
 
-                // jika awal kosong
-                if (awal_tahun == '') {
-                    // textSendCkanEror
-                    $('#textSendCkanEror').html('Tahun awal tidak boleh kosong');
-                    return false;
-                }
+                    // jika awal kosong
+                    if (awal_tahun == '') {
+                        // textSendCkanEror
+                        $('#textSendCkanEror').html('Tahun awal tidak boleh kosong');
+                        return false;
+                    }
 
-                // jika akhir kosong
-                if (akhir_tahun == '') {
-                    // textSendCkanEror
-                    $('#textSendCkanEror').html('Tahun akhir tidak boleh kosong');
-                    return false;
-                }
+                    // jika akhir kosong
+                    if (akhir_tahun == '') {
+                        // textSendCkanEror
+                        $('#textSendCkanEror').html('Tahun akhir tidak boleh kosong');
+                        return false;
+                    }
 
-                if (awal_tahun > akhir_tahun) {
-                    // textSendCkanEror
-                    $('#textSendCkanEror').html('Tahun awal tidak boleh lebih besar dari tahun akhir');
-                    return false;
-                }
-                // redirect to route
-                window.location.href = "{{ route('sub-element.ckan', $Element_id) }}?awal_tahun=" +
-                    awal_tahun +
-                    "&akhir_tahun=" + akhir_tahun;
-            });
-        })
-    </script>
+                    if (awal_tahun > akhir_tahun) {
+                        // textSendCkanEror
+                        $('#textSendCkanEror').html('Tahun awal tidak boleh lebih besar dari tahun akhir');
+                        return false;
+                    }
+                    // submit form instead of GET redirect
+                    var form = $('<form>', {
+                        method: 'POST',
+                        action: '{{ route("sub-element.ckan", $Element_id) }}?awal_tahun=' + awal_tahun + '&akhir_tahun=' + akhir_tahun
+                    });
+                    form.append($('<input>', { name: '_token', value: '{{ csrf_token() }}', type: 'hidden' }));
+                    $('body').append(form);
+                    form.submit();
+                });
+            })
+        </script>
 @endpush

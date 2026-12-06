@@ -74,34 +74,40 @@ Route::group(['middleware' => 'auth'], function () {
     // update nilai
     Route::post('/elementnilai', [SubElementController::class, 'nilai'])->name('elemen.update.nilai');
 
-    Route::get(
-        '/sendelmentckan/{id}',
-        [ElementController::class, 'sendckan']
-    )->name('element.ckan');
+    Route::post(
+            '/sendelmentckan/{id}',
+            [ElementController::class, 'sendckan']
+        )->name('element.ckan');
 
     Route::post(
-        '/sendelementunitckan/{unit_id}',
-        [SubElementController::class, 'sendByUnit']
-    )->middleware('permission:create-element')->name('element.ckan.unit');
+            '/sendelementunitckan/{unit_id}',
+            [SubElementController::class, 'sendByUnit']
+        )->middleware('permission:create-element')->name('element.ckan.unit');
 
-    // import Element
-    Route::get('/sub_elementimport', [SubElementController::class, 'import'])->name('sub-element.import');
+        Route::post(
+                '/sendunitckan/{unit_id}',
+                [SubElementController::class, 'sendCkanByUnit']
+            )->middleware('permission:create-element')->name('unit.ckan.sync');
+
+            // import Element
+            Route::get('/sub_elementimport', [SubElementController::class, 'import'])->name('sub-element.import');
     Route::post('/sub_elementimport', [SubElementController::class, 'importpost'])->name('sub-element.import.post');
 
     Route::get('/sub_elementdownload', [SubElementController::class, 'download'])->name('sub-element.download');
 
     // kirim sub element ke ckan
-    Route::get(
-        '/sendsubelmentckan/{id}',
-        [SubElementController::class, 'sendckan']
-    )->name('sub-element.ckan');
+    Route::post(
+            '/sendsubelmentckan/{id}',
+            [SubElementController::class, 'sendckan']
+        )->name('sub-element.ckan');
 
     Route::resource('jenis_data', JenisDataController::class);
     Route::resource('jenis_unit', JenisUnitController::class);
     Route::resource('group', GroupController::class);
 
     Route::resource('unit', UnitController::class);
-    Route::get('/sendckan/{id}', [UnitController::class, 'sendckan'])->name('unit.ckan');
+    Route::post('/sendckan/{id}', [UnitController::class, 'sendckan'])->name('unit.ckan');
+    Route::post('/sendckan/element/{id}', [UnitController::class, 'sendckanElement'])->name('unit.ckan.element');
 
     Route::resource('legenda', LegendaController::class);
     Route::resource('banner', BannerController::class);

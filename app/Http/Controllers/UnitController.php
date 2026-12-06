@@ -8,6 +8,8 @@ use App\Models\JenisUnit;
 use App\Models\JenisData;
 use App\Models\Unit;
 use App\Models\SubElementTahun;
+use App\Models\SubElement;
+
 use App\Models\KategoriInfografik;
 use App\Models\Infografik;
 use App\Models\Element;
@@ -499,45 +501,190 @@ class UnitController extends Controller
     }
 
     /**
-     * Send CKAN.
+     * Send CKAN - Start sync process, returns job info for AJAX sequential processing.
      *
-     * @param  \App\Models\Dinamis
-     * @return \Illuminate\Http\Response
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
      */
     public function sendckan($id)
     {
-        $data = $this->model()->find($id);
+        $unit = Unit::findOrFail($id);
 
-        $nama =  $data->nama;
-        $singkat =  $data->nama_singkat;
-        $keterangan =  $data->keterangan;
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
 
-        $page = request()->get('page');
+        $elements = Element::where('unit_id', $id)->get();
 
-        $apiURL = config('services.ckan.endpoint') . '/api/action/organization_create';
-
-        // POST Data
-        $postInput = [
-            'name' => Str::slug($singkat),
-            'title' => $nama,
-            'description' => $keterangan,
-        ];
-
-        // Headers
-        $headers = [
-            'Authorization' => 'Bearer ' . config('services.ckan.api_key'),
-            'Content-Type' => 'application/json',
-        ];
-
-        $response = Http::withHeaders($headers)->post($apiURL, $postInput);
-
-        $statusCode = $response->status();
-
-        if ($statusCode === 404) {
-            return redirect()->route($this->route . '.index', 'page=' . $page)->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' Sudah ada di CKAN')->with('Class', 'danger')->with('icon', 'error');
+        if ($elements->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unit tidak memiliki element.',
+            ], 400);
         }
 
-        return redirect()->route($this->route . '.index', 'page=' . $page)->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' berhasil dikirim ke ckan')->with('Class', 'success')->with('icon', 'success');
+        // Prepare elements data for frontend sequential processing
+        $elementsData = $elements->map(function ($element) {
+            return [
+                'id' => $element->id,
+                'nama' => $element->nama,
+                'group' => $element->group ?? 'Umum',
+                'keterangan' => $element->keterangan,
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'success' => true,
+            'unit' => [
+                'id' => $unit->id,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'elements' => $elementsData,
+            'awal_tahun' => (int)$awalTahun,
+            'akhir_tahun' => (int)$akhirTahun,
+            'total_elements' => count($elementsData),
+        ]);
+    }
+
+    /**
+     * Process single element for CKAN sync (called via AJAX sequentially).
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function sendckanElement($id)
+    {
+        $unit = Unit::findOrFail($id);
+
+        $elementId = request()->get('element_id');
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
+
+        $element = Element::where('unit_id', $id)->where('id', $elementId)->firstOrFail();
+
+        // 1. Buat definisi fields (kolom)
+        $fields = [
+            ['id' => 'kode', 'type' => 'text'],
+            ['id' => 'indikator', 'type' => 'text'],
+            ['id' => 'satuan', 'type' => 'text'],
+            ['id' => 'jenis', 'type' => 'text'],
+            ['id' => 'urusan', 'type' => 'text'],
+        ];
+
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $fields[] = ['id' => (string)$thn, 'type' => 'numeric'];
+        }
+
+        // 2. Susun records untuk element ini
+        $records = [];
+        $subElements = SubElement::where('element_id', $element->id)->get();
+        foreach ($subElements as $item) {
+            $row = [
+                'kode' => $item->kode ?? '',
+                'indikator' => $item->nama,
+                'satuan' => $item->satuan,
+                'jenis' => $item->jenis,
+                'urusan' => $item->group ?? $element->nama,
+            ];
+
+            for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+                $row[(string)$thn] = $item->hasSubElementTahun($thn);
+            }
+
+            $records[] = $row;
+        }
+
+        if (empty($records)) {
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'skipped',
+                'message' => 'Tidak ada sub-element',
+            ]);
+        }
+
+        $unitKode = Str::slug($unit->nama_singkat ?? $unit->nama);
+        $unitImageUrl = null;
+        if (isset($unit->image_url) && $unit->image_url) {
+            $unitImageUrl = $unit->image_url;
+        } elseif (isset($unit->logo_url) && $unit->logo_url) {
+            $unitImageUrl = $unit->logo_url;
+        } elseif ($unit->logo) {
+            $unitImageUrl = asset('storage/unit/thumbnail/' . $unit->logo);
+        }
+
+        // 3. Susun payload
+        $payload = [
+            'unit' => [
+                'kode' => $unitKode,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'topik' => $element->group ?? 'Umum',
+            'element' => [
+                'sismut_id' => $element->id,
+                'nama' => $element->nama,
+                'keterangan' => $element->keterangan ?? 'Data element ' . $element->nama,
+                'tahun_awal' => (int)$awalTahun,
+                'tahun_akhir' => (int)$akhirTahun,
+            ],
+            'fields' => $fields,
+            'records' => $records,
+            'primary_key' => ['kode']
+        ];
+
+        if ($unitImageUrl) {
+            $payload['unit']['image_url'] = $unitImageUrl;
+        }
+
+        // 4. Kirim ke CKAN
+        $apiUrl = config('services.ckan.endpoint') . '/api/3/action/sismut_sync_dataset';
+        $headers = [
+            'Authorization' => 'Bearer ' . config('services.ckan.api_key'),
+            'Content-Type'  => 'application/json',
+        ];
+
+        try {
+            $response = Http::withHeaders($headers)->timeout(60)->post($apiUrl, $payload);
+            $body = $response->json();
+
+            if ($response->successful() && ($body['success'] ?? false)) {
+                $action = $body['result']['action'] ?? 'disinkronkan';
+                return response()->json([
+                    'success' => true,
+                    'element' => $element->nama,
+                    'status' => 'success',
+                    'message' => "Berhasil {$action}",
+                ]);
+            }
+
+            $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
+            Log::error('Error send CKAN element', [
+                'unit_id' => $unit->id,
+                'element_id' => $element->id,
+                'error' => $errMsg,
+            ]);
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'failed',
+                'message' => $errMsg,
+            ]);
+
+        } catch (\Throwable $th) {
+            Log::error('Exception send CKAN element', [
+                'unit_id' => $unit->id,
+                'element_id' => $element->id,
+                'error' => $th->getMessage(),
+                'trace' => $th->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'error',
+                'message' => $th->getMessage(),
+            ]);
+        }
     }
 
     public function model()

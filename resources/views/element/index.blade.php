@@ -191,10 +191,12 @@
                                                 </button>
                                             @endcan
                                             @can('create-' . $route)
-                                                <a href="{{ route($route . '.ckan', $item->id) }}?page={{ request('page') }}"
-                                                    class="element-action-button success" title="Kirim ke CKAN">
-                                                    <i class="ik ik-send"></i>
-                                                </a>
+                                                <form action="{{ route($route . '.ckan', $item->id) }}?page={{ request('page') }}" method="POST" style="display:inline;">
+                                                    {{ csrf_field() }}
+                                                    <button type="submit" class="element-action-button success" title="Kirim ke CKAN">
+                                                        <i class="ik ik-send"></i>
+                                                    </button>
+                                                </form>
                                             @endcan
                                         </div>
                                     </td>
