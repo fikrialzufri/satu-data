@@ -91,24 +91,26 @@ class HomeController extends Controller
             ->get();
 
         $grafikGroup = [];
-        if (!empty($groupIds)) {
+        $unitIds = $dataUnitAll->pluck('id')->toArray();
+        if (!empty($unitIds)) {
             $subElementTahunCounts = SubElementTahun::select(
-                'group.id as group_id',
+                'unit.id as unit_id',
+                'unit.nama as unit_nama',
                 DB::raw('COALESCE(SUM(sub_element_tahun.nilai), 0) as total_nilai')
             )
                 ->join('sub_element', 'sub_element_tahun.sub_element_id', '=', 'sub_element.id')
                 ->join('element', 'sub_element.element_id', '=', 'element.id')
-                ->join('group', 'element.group_id', '=', 'group.id')
+                ->join('unit', 'element.unit_id', '=', 'unit.id')
                 ->where('sub_element_tahun.tahun', $tahun)
-                ->whereIn('group.id', $groupIds)
-                ->groupBy('group.id', 'group.nama')
+                ->whereIn('unit.id', $unitIds)
+                ->groupBy('unit.id', 'unit.nama')
                 ->get()
-                ->keyBy('group_id');
+                ->keyBy('unit_id');
 
-            foreach ($dataGroupsForChart as $group) {
-                $total = $subElementTahunCounts->get($group->id);
+            foreach ($dataUnitAll as $unit) {
+                $total = $subElementTahunCounts->get($unit->id);
                 $grafikGroup[] = [
-                    'country' => $group->nama,
+                    'country' => $unit->nama,
                     'visits' => $total ? (float) $total->total_nilai : 0,
                 ];
             }

@@ -7,6 +7,7 @@ use App\Imports\ElementImport;
 use App\Models\Element;
 use App\Models\Group;
 use App\Models\JenisData;
+use App\Models\SubElement;
 use App\Models\Unit;
 use App\Traits\CrudTrait;
 use Illuminate\Http\Request;
@@ -694,59 +695,107 @@ class ElementController extends Controller
         return Excel::download(new ExportElement($id, $tahun1, $tahun2), 'Download Element ' . $namaUnit . ' - ' . Carbon::now()->format('d-m-Y') . '.xlsx');
     }
 
-     /**
-     * Send CKAN.
+    /**
+     * Send CKAN - Kirim dataset ke Portal Satu Data CKAN via sismut_sync_dataset.
      *
-     * @param  \App\Models\Dinamis
+     * @param  string $id Element UUID
      * @return \Illuminate\Http\Response
      */
     public function sendckan($id)
     {
-        $data = $this->model()->find($id);
+        $this->ensureElementAccess($id);
 
-        if (!$data) {
-            abort(404);
-        }
+        $element = Element::findOrFail($id);
+        $unit = $element->hasUnit; // Relasi ke Unit / OPD (object, bukan accessor nama)
 
-        $this->ensureUnitAccess($data->unit_id);
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
 
-        $page = request()->get('page');
+        $subElements = SubElement::where('element_id', $id)->get();
 
-        $unit_id = $data->unit_id;
-
-        $unit = Unit::find($unit_id);
-
-        $owner_org =  Str::slug($unit->nama_singkat);
-        $nama =  Str::slug($data->nama . $owner_org);
-        $title =  $data->nama;
-        $notes =  $data->keterangan;
-
-        $apiURL = env('CKAN_ENDPOINT') . '/api/action/package_create';
-
-        $postInput = [
-            'name' => $nama,
-            'title' => $title,
-            'aliases' => $title,
-            'notes' => $notes,
-            'owner_org' => $owner_org,
+        // 1. Buat definisi fields (kolom)
+        $fields = [
+            ['id' => 'kode', 'type' => 'text'],
+            ['id' => 'indikator', 'type' => 'text'],
+            ['id' => 'satuan', 'type' => 'text'],
+            ['id' => 'jenis', 'type' => 'text'],
+            ['id' => 'urusan', 'type' => 'text'],
         ];
 
-        // Headers
-        $headers = [
-            'Authorization' => env('CKAN_AUTH'),
-            'Content-Type' => 'application/json',
-        ];
-
-        $response = Http::withHeaders($headers)->post($apiURL, $postInput);
-
-        $statusCode = $response->status();
-        $responseBody = json_decode($response->getBody(), true);
-
-        if ($responseBody['success'] == false) {
-            return redirect()->route($this->route . '.index', "unit_id=" . $unit_id)->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' Sudah ada di CKAN')->with('Class', 'danger')->with('icon', 'error');
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $fields[] = ['id' => (string)$thn, 'type' => 'numeric'];
         }
 
-        return redirect()->route($this->route . '.index', "unit_id=" . $unit_id)->with('message', ucwords(str_replace('-', ' ', $this->route)) . ' berhasil dikirim ke ckan')->with('Class', 'success')->with('icon', 'success');
+        // 2. Susun records data
+        $records = [];
+        foreach ($subElements as $item) {
+            $row = [
+                'kode' => $item->kode ?? '',
+                'indikator' => $item->nama,
+                'satuan' => $item->satuan,
+                'jenis' => $item->jenis,
+                'urusan' => $item->group ?? $element->nama,
+            ];
+
+            for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+                $row[(string)$thn] = $item->hasSubElementTahun($thn);
+            }
+
+            $records[] = $row;
+        }
+
+        // 3. Susun payload lengkap
+        $unitKode = Str::slug($unit->nama_singkat ?? $unit->nama);
+        $unitImageUrl = null;
+        // Cek apakah unit memiliki logo/gambar (jika ada field image_url atau logo_url di model Unit)
+        if (isset($unit->image_url) && $unit->image_url) {
+            $unitImageUrl = $unit->image_url;
+        } elseif (isset($unit->logo_url) && $unit->logo_url) {
+            $unitImageUrl = $unit->logo_url;
+        }
+
+        $payload = [
+            'unit' => [
+                'kode' => $unitKode,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'topik' => $element->group ?? $records[0]['urusan'] ?? 'Umum',
+            'element' => [
+                'sismut_id' => $element->id,
+                'nama' => $element->nama,
+                'keterangan' => $element->keterangan ?? "Data {$element->nama} Kabupaten Mahakam Ulu",
+                'tahun_awal' => (int)$awalTahun,
+                'tahun_akhir' => (int)$akhirTahun,
+            ],
+            'fields' => $fields,
+            'records' => $records,
+            'primary_key' => ['kode']
+        ];
+
+        // Tambahkan image_url ke unit jika ada
+        if ($unitImageUrl) {
+            $payload['unit']['image_url'] = $unitImageUrl;
+        }
+
+        // 4. Kirim ke CKAN (Hanya 1 kali request)
+        $apiUrl = rtrim(env('CKAN_ENDPOINT'), '/') . '/api/3/action/sismut_sync_dataset';
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . env('CKAN_API_TOKEN'),
+            'Content-Type'  => 'application/json',
+        ])->timeout(30)->post($apiUrl, $payload);
+
+        $body = $response->json();
+
+        if ($response->successful() && ($body['success'] ?? false)) {
+            $action = $body['result']['action'] ?? 'disinkronkan';
+            $message = "Dataset '{$element->nama}' berhasil {$action} ke Portal Satu Data CKAN.";
+            return redirect()->back()->with('message', $message)->with('Class', 'success')->with('icon', 'success');
+        }
+
+        $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
+        return redirect()->back()->with('message', "Gagal kirim: {$errMsg}")->with('Class', 'danger')->with('icon', 'error');
     }
     
     public function model()
@@ -777,6 +826,31 @@ class ElementController extends Controller
         }
 
         if (!$unitId || (string) $unitId !== (string) Auth::user()->id_unit) {
+            abort(403, 'Anda hanya dapat mengakses data dari unit kerja sendiri.');
+        }
+    }
+
+    private function accessibleElement($elementId)
+    {
+        if (!$elementId) {
+            return null;
+        }
+
+        $query = Element::where('id', $elementId);
+        if (Auth::check() && !$this->isGlobalAdministrator()) {
+            $unitId = Auth::user()->id_unit;
+            if (!$unitId) {
+                return null;
+            }
+            $query->where('unit_id', $unitId);
+        }
+
+        return $query->first();
+    }
+
+    private function ensureElementAccess($elementId): void
+    {
+        if (!$this->accessibleElement($elementId)) {
             abort(403, 'Anda hanya dapat mengakses data dari unit kerja sendiri.');
         }
     }

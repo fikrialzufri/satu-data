@@ -7,7 +7,7 @@
 <link rel="icon" href="{{ asset('img/favicomahulu.png') }}" />
 
 <!-- font awesome library -->
-<link href="https://fonts.googleapis.com/css?family=Nunito+Sans:300,400,600,700,800" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <script src="{{ asset('js/app.js') }}"></script>
 

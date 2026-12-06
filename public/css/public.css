@@ -8,10 +8,14 @@
     --public-bg: #f6faf8;
 }
 
+body, .public-shell {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+}
+
 .public-shell {
     background: var(--public-bg);
     color: var(--public-ink);
-    font-family: 'Nunito Sans', sans-serif;
 }
 
 .public-shell .header-top {
@@ -5761,3 +5765,64 @@ select.public-gallery-control:focus {
         height: 180px;
     }
 }
+/* Scoped readability overrides for /element and /kategorielement */
+.element-catalog-page,
+.element-detail-page { font-size: 15px; }
+.element-catalog-page .table,
+.element-detail-page .table { font-size: 15px; }
+.element-catalog-page .table th,
+.element-detail-page .table th { font-size: 15px; }
+.element-catalog-page .table td,
+.element-detail-page .table td,
+.element-catalog-page label,
+.element-detail-page label,
+.element-catalog-page .form-control,
+.element-detail-page .form-control,
+.element-catalog-page .btn,
+.element-detail-page .btn,
+.element-catalog-page .element-unit-chip,
+.element-detail-page .element-unit-chip,
+.element-catalog-page .public-link,
+.element-detail-page .public-link { font-size: 15px !important; }
+.element-catalog-page h1,
+.element-detail-page h1 { font-size: 15px !important; }
+.element-catalog-page h2,
+.element-detail-page h2 { font-size: 15px !important; }
+.element-catalog-page h3,
+.element-detail-page h3 { font-size: 15px !important; }
+.element-catalog-page .public-section-kicker,
+.element-detail-page .public-section-kicker,
+.element-catalog-page .public-card-heading h3,
+.element-detail-page .public-card-heading h3,
+.element-catalog-page .public-result-type,
+.element-detail-page .public-result-type,
+.element-catalog-page .public-result-card h3,
+.element-detail-page .public-result-card h3,
+.element-catalog-page .element-api-action code,
+.element-detail-page .element-api-action code,
+.element-catalog-page .element-copy-button,
+.element-detail-page .element-copy-button,
+.element-catalog-page .element-filter-form label,
+.element-detail-page .element-filter-form label,
+.element-catalog-page .element-filter-form input,
+.element-detail-page .element-filter-form input,
+.element-catalog-page .element-filter-button,
+.element-detail-page .element-filter-button { font-size: 15px !important; }
+.element-catalog-page .public-result-card p,
+.element-detail-page .public-result-card p { font-size: 15px !important; }
+
+/* Table content needs its own override because base table rules use 8–12px. */
+.element-catalog-page .element-catalog-table,
+.element-catalog-page .element-catalog-table td,
+.element-catalog-page .element-catalog-table th { font-size: 15px !important; }
+.element-catalog-page .element-catalog-table th { font-weight: 800; }
+.element-catalog-page .element-catalog-name-link strong,
+.element-catalog-page .element-code,
+.element-catalog-page .element-tag,
+.element-catalog-page .element-metadata-link,
+.element-catalog-page .element-muted-text,
+.element-catalog-page .element-indicator-count strong,
+.element-catalog-page .element-indicator-count span { font-size: 15px !important; }
+.element-catalog-page .element-indicator-count i,
+.element-catalog-page .element-action-button { font-size: 15px !important; }
+.element-catalog-page .element-catalog-footer { font-size: 15px !important; }

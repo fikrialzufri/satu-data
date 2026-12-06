@@ -256,7 +256,7 @@
                 <div class="public-card-heading">
                     <div>
                         <h3>Element data yang terkumpulkan</h3>
-                        <p>Ringkasan nilai data menurut urusan pada tahun {{ $tahunGrafik }}.</p>
+                        <p>Ringkasan nilai data menurut unit kerja pada tahun {{ $tahunGrafik }}.</p>
                     </div>
                     <span class="public-stat-icon"><i class="fas fa-chart-line"></i></span>
                 </div>
