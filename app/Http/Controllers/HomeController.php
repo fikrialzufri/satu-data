@@ -94,7 +94,7 @@ class HomeController extends Controller
         $grafikGroup = [];
         $unitIds = $dataUnitAll->pluck('id')->toArray();
         if (!empty($unitIds)) {
-            $subElementTahunCounts = SubElementTahun::select(
+            $topUnits = SubElementTahun::select(
                 'unit.id as unit_id',
                 'unit.nama_singkat as unit_nama',
                 DB::raw('COUNT(DISTINCT sub_element.id) as total_filled')
@@ -106,14 +106,12 @@ class HomeController extends Controller
                 ->groupBy('unit.id', 'unit.nama_singkat')
                 ->orderByDesc('total_filled')
                 ->limit(10)
-                ->get()
-                ->keyBy('unit_id');
+                ->get();
 
-            foreach ($dataUnitAll as $unit) {
-                $total = $subElementTahunCounts->get($unit->id);
+            foreach ($topUnits as $unit) {
                 $grafikGroup[] = [
-                    'country' => $unit->nama_singkat ?: $unit->nama,
-                    'visits' => $total ? (int) $total->total_filled : 0,
+                    'country' => $unit->unit_nama ?: $unit->nama,
+                    'visits' => (int) $unit->total_filled,
                 ];
             }
         }

@@ -253,7 +253,7 @@
 
         <section class="mb-4">
             <div class="row">
-                <div class="col-lg-8 mb-4 mb-lg-0">
+                <div class="col-12">
                     <div class="public-content-card h-100">
                         <div class="public-card-heading">
                             <div>
@@ -267,22 +267,28 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4">
-                    <div class="public-content-card h-100">
-                        <div class="public-card-heading">
-                            <div>
-                                <h3>Pengunjung SISMUT</h3>
-                                <p>Perbandingan kunjungan berdasarkan periode.</p>
-                            </div>
-                            <span class="public-stat-icon"><i class="fas fa-globe-asia"></i></span>
-                        </div>
-                        <div class="public-chart-shell public-chart-shell-ckan">
-                            <canvas id="ckan_chart" height="300"></canvas>
-                        </div>
-                        <div class="public-chart-note">
-                            <i class="fas fa-info-circle mr-1"></i>
-                            Total kunjungan dihitung dari akses ke SISMUT/Satu Data.
-                        </div>
+            </div>
+        </section>
+
+        <section class="mb-4">
+            <h3 class="public-section-title mb-4 text-center">Pengunjung SISMUT</h3>
+            <div class="row justify-content-center">
+                <div class="col-lg-4 col-md-6 mb-3">
+                    <div class="visitor-stat-card text-center p-4">
+                        <div class="visitor-stat-number" data-count="{{ $sismutChartData[0]['visitors'] ?? 0 }}">0</div>
+                        <div class="visitor-stat-label">Pengunjung Harian</div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-3">
+                    <div class="visitor-stat-card text-center p-4">
+                        <div class="visitor-stat-number" data-count="{{ $sismutChartData[1]['visitors'] ?? 0 }}">0</div>
+                        <div class="visitor-stat-label">Pengunjung Bulanan</div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-3">
+                    <div class="visitor-stat-card text-center p-4">
+                        <div class="visitor-stat-number" data-count="{{ $sismutChartData[2]['visitors'] ?? 0 }}">0</div>
+                        <div class="visitor-stat-label">Pengunjung Tahunan</div>
                     </div>
                 </div>
             </div>
@@ -492,54 +498,78 @@
             });
         }
 
-        if (document.getElementById('ckan_chart')) {
-            var ctx = document.getElementById('ckan_chart').getContext('2d');
-            var labels = sismutChartData.map(function(d) { return d.period; });
-            var values = sismutChartData.map(function(d) { return d.visitors; });
+    </script>
 
-            new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Pengunjung',
-                        data: values,
-                        backgroundColor: '#f59e0b',
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    legend: { display: false },
-                    scales: {
-                        xAxes: [{
-                            gridLines: { display: false },
-                            ticks: { fontSize: 11, color: '#536b65' }
-                        }],
-                        yAxes: [{
-                            gridLines: { display: false },
-                            ticks: { 
-                                beginAtZero: true, 
-                                fontSize: 11, 
-                                color: '#8a9d97',
-                                callback: function(value) {
-                                    return value.toLocaleString('id-ID');
-                                }
-                            }
-                        }]
-                    },
-                    tooltips: {
-                        callbacks: {
-                            label: function(item) {
-                                return 'Pengunjung: ' + item.yLabel.toLocaleString('id-ID');
-                            }
-                        }
-                    },
-                    layout: { padding: { left: 10, right: 20, top: 10, bottom: 10 } }
+    <style>
+        .visitor-stat-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #eef2f1;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .visitor-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+        .visitor-stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #0f766e;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .visitor-stat-label {
+            font-size: 1rem;
+            color: #6b7b76;
+            font-weight: 500;
+        }
+        @media (max-width: 767px) {
+            .visitor-stat-number { font-size: 2.5rem; }
+        }
+    </style>
+
+    <script>
+        // Count-up animation for visitor stats
+        function animateCountUp(element) {
+            const target = parseInt(element.getAttribute('data-count')) || 0;
+            const duration = 1500;
+            const startTime = performance.now();
+            const isLarge = target > 999;
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(target * eased);
+
+                element.textContent = isLarge
+                    ? current.toLocaleString('id-ID')
+                    : current.toString();
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    element.textContent = target.toLocaleString('id-ID');
                 }
-            });
+            }
+            requestAnimationFrame(update);
         }
 
+        // Trigger animation when section is visible
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.visitor-stat-number').forEach(animateCountUp);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.visitor-stat-card').forEach(card => {
+            observer.observe(card);
+        });
     </script>
+
 @endpush
