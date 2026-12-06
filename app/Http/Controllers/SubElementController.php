@@ -343,6 +343,7 @@ class SubElementController extends Controller
         $Element_id = request()->get('element_id');
 
         $checkElement = $Element_id ? $this->accessibleElement($Element_id) : null;
+        $unit = $checkElement ? $checkElement->hasUnit : null;
         if ($Element_id) {
             if (!$checkElement) {
                 $query->whereIn('element_id', []);
@@ -410,7 +411,8 @@ class SubElementController extends Controller
             'search',
             'export',
             'configHeaders',
-            'route'
+            'route',
+            'unit'
         ));
     }
 
@@ -1075,71 +1077,604 @@ class SubElementController extends Controller
         return redirect()->back()->with('message', "Gagal kirim: {$errMsg}")->with('Class', 'danger')->with('icon', 'error');
     }
 
-    public function sendByUnit($unitId)
-        {
-            $unit = Unit::find($unitId);
+    /**
+     * Get sub-elements list for element CKAN sync (for AJAX sequential processing).
+     *
+     * @param  string  $id  Element ID
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function sendckanInit($id)
+    {
+        $this->ensureElementAccess($id);
 
-            if (!$unit) {
-                return redirect()->route('element.index')
-                    ->with('message', 'Unit kerja tidak ditemukan.')
-                    ->with('Class', 'danger');
-            }
+        $element = Element::findOrFail($id);
+        $unit = $element->hasUnit;
 
-            $isAdministrator = $this->isGlobalAdministrator();
-            if (!$isAdministrator && (string) auth()->user()->id_unit !== (string) $unit->id) {
-                return redirect()->route('element.index', ['unit_id' => auth()->user()->id_unit])
-                    ->with('message', 'Anda hanya dapat mengirim data dari unit kerja sendiri.')
-                    ->with('Class', 'danger');
-            }
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
 
-            $elements = Element::where('unit_id', $unit->id)->orderBy('nama')->get();
-            $sent = 0;
-            $failed = 0;
-            $failedNames = [];
+        $subElements = SubElement::where('element_id', $id)->orderBy('nama')->get();
 
-            foreach ($elements as $element) {
-                try {
-                    $packageReady = $this->ensureCkanPackage($element, $unit);
-                    $dataSent = $packageReady && $this->sendToCkan($element->id);
-
-                    if ($dataSent) {
-                        $sent++;
-                    } else {
-                        $failed++;
-                        $failedNames[] = $element->nama;
-                    }
-                } catch (\Throwable $th) {
-                    $failed++;
-                    $failedNames[] = $element->nama;
-                    Log::error('Error pengiriman CKAN per unit', [
-                        'unit_id' => $unit->id,
-                        'element_id' => $element->id,
-                        'error' => $th->getMessage(),
-                    ]);
-                }
-            }
-
-            $class = $failed === 0 ? 'success' : ($sent > 0 ? 'warning' : 'danger');
-            $message = sprintf(
-                'Pengiriman unit %s selesai: %d element berhasil, %d element gagal.',
-                $unit->nama,
-                $sent,
-                $failed
-            );
-
-            if ($failedNames) {
-                $message .= ' Gagal: ' . implode(', ', array_slice($failedNames, 0, 3));
-                if (count($failedNames) > 3) {
-                    $message .= ' dan ' . (count($failedNames) - 3) . ' lainnya.';
-                }
-            }
-
-            return redirect()->route('element.index', ['unit_id' => $unit->id])
-                ->with('message', $message)
-                ->with('Class', $class);
+        if ($subElements->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada sub-element di element ini.',
+            ], 400);
         }
 
-        public function sendCkanByUnit($unitId)
+        $subElementsData = $subElements->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'nama' => $item->nama,
+                'kode' => $item->kode,
+                'group' => $item->group ?? $element->nama,
+                'keterangan' => $item->keterangan,
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'success' => true,
+            'element' => [
+                'id' => $element->id,
+                'nama' => $element->nama,
+                'group' => $element->group ?? 'Umum',
+                'keterangan' => $element->keterangan,
+            ],
+            'unit' => [
+                'id' => $unit->id,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'subElements' => $subElementsData,
+            'awal_tahun' => (int)$awalTahun,
+            'akhir_tahun' => (int)$akhirTahun,
+            'total_sub_elements' => count($subElementsData),
+        ]);
+    }
+
+    /**
+     * Send single sub-element for element CKAN sync (called via AJAX sequentially).
+     *
+     * @param  string  $id  Element ID
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function sendckanSubElement($id)
+    {
+        $this->ensureElementAccess($id);
+
+        $element = Element::findOrFail($id);
+        $unit = $element->hasUnit;
+
+        $subElementId = request()->get('sub_element_id');
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
+
+        $subElement = SubElement::where('element_id', $id)->where('id', $subElementId)->firstOrFail();
+
+        // 1. Buat definisi fields (kolom)
+        $fields = [
+            ['id' => 'kode', 'type' => 'text'],
+            ['id' => 'indikator', 'type' => 'text'],
+            ['id' => 'satuan', 'type' => 'text'],
+            ['id' => 'jenis', 'type' => 'text'],
+            ['id' => 'urusan', 'type' => 'text'],
+        ];
+
+        // Year fields in ascending order (tahun awal -> tahun akhir)
+        $yearFields = [];
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $yearFields[] = ['id' => (string)$thn, 'type' => 'numeric'];
+        }
+        // Ensure sorted by year ascending
+        usort($yearFields, function($a, $b) {
+            return (int)$a['id'] - (int)$b['id'];
+        });
+        $fields = array_merge($fields, $yearFields);
+
+        // 2. Susun record untuk sub-element ini
+        $records = [];
+        $row = [
+            'kode' => $subElement->kode ?? '',
+            'indikator' => $subElement->nama,
+            'satuan' => $subElement->satuan,
+            'jenis' => $subElement->jenis,
+            'urusan' => $subElement->group ?? $element->nama,
+        ];
+
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $row[(string)$thn] = $subElement->hasSubElementTahun($thn);
+        }
+
+        $records[] = $row;
+
+        $unitKode = Str::slug($unit->nama_singkat ?? $unit->nama);
+        $unitImageUrl = null;
+        if (isset($unit->image_url) && $unit->image_url) {
+            $unitImageUrl = $unit->image_url;
+        } elseif (isset($unit->logo_url) && $unit->logo_url) {
+            $unitImageUrl = $unit->logo_url;
+        } elseif ($unit->logo) {
+            $unitImageUrl = asset('storage/unit/thumbnail/' . $unit->logo);
+        }
+
+        // 3. Susun payload
+        $payload = [
+            'unit' => [
+                'kode' => $unitKode,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'topik' => $element->group ?? 'Umum',
+            'element' => [
+                'sismut_id' => $element->id,
+                'nama' => $element->nama,
+                'keterangan' => $element->keterangan ?? "Data {$element->nama} Kabupaten Mahakam Ulu",
+                'tahun_awal' => (int)$awalTahun,
+                'tahun_akhir' => (int)$akhirTahun,
+            ],
+            'fields' => $fields,
+            'records' => $records,
+            'primary_key' => ['kode']
+        ];
+
+        if ($unitImageUrl) {
+            $payload['unit']['image_url'] = $unitImageUrl;
+        }
+
+        // 4. Kirim ke CKAN
+        $apiUrl = config('services.ckan.endpoint') . '/api/3/action/sismut_sync_dataset';
+        $headers = [
+            'Authorization' => 'Bearer ' . config('services.ckan.api_key'),
+            'Content-Type'  => 'application/json',
+        ];
+
+        try {
+            $response = Http::withHeaders($headers)->timeout(60)->post($apiUrl, $payload);
+            $body = $response->json();
+
+            if ($response->successful() && ($body['success'] ?? false)) {
+                $action = $body['result']['action'] ?? 'disinkronkan';
+                return response()->json([
+                    'success' => true,
+                    'sub_element' => $subElement->nama,
+                    'status' => 'success',
+                    'message' => "Berhasil {$action}",
+                ]);
+            }
+
+            $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
+            Log::error('Error send CKAN sub-element', [
+                'element_id' => $element->id,
+                'sub_element_id' => $subElement->id,
+                'error' => $errMsg,
+            ]);
+            return response()->json([
+                'success' => false,
+                'sub_element' => $subElement->nama,
+                'status' => 'failed',
+                'message' => $errMsg,
+            ]);
+
+        } catch (\Throwable $th) {
+            Log::error('Exception send CKAN sub-element', [
+                'element_id' => $element->id,
+                'sub_element_id' => $subElement->id,
+                'error' => $th->getMessage(),
+                'trace' => $th->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'sub_element' => $subElement->nama,
+                'status' => 'error',
+                'message' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    public function sendByUnit($unitId)
+    {
+        $unit = Unit::find($unitId);
+
+        if (!$unit) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unit kerja tidak ditemukan.',
+            ], 404);
+        }
+
+        $isAdministrator = $this->isGlobalAdministrator();
+        if (!$isAdministrator && (string) auth()->user()->id_unit !== (string) $unit->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda hanya dapat mengirim data dari unit kerja sendiri.',
+            ], 403);
+        }
+
+        $elements = Element::where('unit_id', $unit->id)->orderBy('nama')->get();
+
+        if ($elements->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada element di unit ini.',
+            ], 400);
+        }
+
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
+
+        // 1. Buat definisi fields (kolom) - sama untuk semua element
+        $fields = [
+            ['id' => 'kode', 'type' => 'text'],
+            ['id' => 'indikator', 'type' => 'text'],
+            ['id' => 'satuan', 'type' => 'text'],
+            ['id' => 'jenis', 'type' => 'text'],
+            ['id' => 'urusan', 'type' => 'text'],
+        ];
+
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $fields[] = ['id' => (string)$thn, 'type' => 'numeric'];
+        }
+
+        $unitKode = Str::slug($unit->nama_singkat ?? $unit->nama);
+        $unitImageUrl = null;
+        if (isset($unit->image_url) && $unit->image_url) {
+            $unitImageUrl = $unit->image_url;
+        } elseif (isset($unit->logo_url) && $unit->logo_url) {
+            $unitImageUrl = $unit->logo_url;
+        } elseif ($unit->logo) {
+            $unitImageUrl = asset('storage/unit/thumbnail/' . $unit->logo);
+        }
+
+        $apiUrl = config('services.ckan.endpoint') . '/api/3/action/sismut_sync_dataset';
+        $headers = [
+            'Authorization' => 'Bearer ' . config('services.ckan.api_key'),
+            'Content-Type'  => 'application/json',
+        ];
+
+        $sent = 0;
+        $failed = 0;
+        $results = [];
+
+        foreach ($elements as $element) {
+            // Susun records untuk element ini
+            $records = [];
+            $subElements = SubElement::where('element_id', $element->id)->get();
+            foreach ($subElements as $item) {
+                $row = [
+                    'kode' => $item->kode ?? '',
+                    'indikator' => $item->nama,
+                    'satuan' => $item->satuan,
+                    'jenis' => $item->jenis,
+                    'urusan' => $item->group ?? $element->nama,
+                ];
+
+                for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+                    $row[(string)$thn] = $item->hasSubElementTahun($thn);
+                }
+
+                $records[] = $row;
+            }
+
+            if (empty($records)) {
+                $results[] = [
+                    'element' => $element->nama,
+                    'status' => 'skipped',
+                    'message' => 'Tidak ada sub-element',
+                ];
+                $failed++;
+                continue;
+            }
+
+            // Susun payload (mirip UnitController)
+            $payload = [
+                'unit' => [
+                    'kode' => $unitKode,
+                    'nama' => $unit->nama,
+                    'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+                ],
+                'topik' => $element->group ?? 'Umum',
+                'element' => [
+                    'sismut_id' => $element->id,
+                    'nama' => $element->nama,
+                    'keterangan' => $element->keterangan ?? "Data {$element->nama} Kabupaten Mahakam Ulu",
+                    'tahun_awal' => (int)$awalTahun,
+                    'tahun_akhir' => (int)$akhirTahun,
+                ],
+                'fields' => $fields,
+                'records' => $records,
+                'primary_key' => ['kode']
+            ];
+
+            if ($unitImageUrl) {
+                $payload['unit']['image_url'] = $unitImageUrl;
+            }
+
+            // Kirim ke CKAN
+            try {
+                $response = Http::withHeaders($headers)->timeout(60)->post($apiUrl, $payload);
+                $body = $response->json();
+
+                if ($response->successful() && ($body['success'] ?? false)) {
+                    $action = $body['result']['action'] ?? 'disinkronkan';
+                    $sent++;
+                    $results[] = [
+                        'element' => $element->nama,
+                        'status' => 'success',
+                        'message' => "Berhasil {$action}",
+                    ];
+                } else {
+                    $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
+                    $failed++;
+                    $results[] = [
+                        'element' => $element->nama,
+                        'status' => 'failed',
+                        'message' => $errMsg,
+                    ];
+                    Log::error('Error send CKAN element in sendByUnit', [
+                        'unit_id' => $unit->id,
+                        'element_id' => $element->id,
+                        'error' => $errMsg,
+                    ]);
+                }
+            } catch (\Throwable $th) {
+                $failed++;
+                $results[] = [
+                    'element' => $element->nama,
+                    'status' => 'error',
+                    'message' => $th->getMessage(),
+                ];
+                Log::error('Exception send CKAN element in sendByUnit', [
+                    'unit_id' => $unit->id,
+                    'element_id' => $element->id,
+                    'error' => $th->getMessage(),
+                    'trace' => $th->getTraceAsString()
+                ]);
+            }
+        }
+
+        $class = $failed === 0 ? 'success' : ($sent > 0 ? 'warning' : 'danger');
+        $message = sprintf(
+            'Pengiriman unit %s selesai: %d element berhasil, %d element gagal.',
+            $unit->nama,
+            $sent,
+            $failed
+        );
+
+        // Return JSON for AJAX
+        if (request()->expectsJson() || request()->header('X-Requested-With') === 'XMLHttpRequest') {
+            return response()->json([
+                'success' => $failed === 0,
+                'sent' => $sent,
+                'failed' => $failed,
+                'total' => $elements->count(),
+                'message' => $message,
+                'class' => $class,
+                'results' => $results,
+            ]);
+        }
+
+        return redirect()->route('element.index', ['unit_id' => $unit->id])
+            ->with('message', $message)
+            ->with('Class', $class);
+    }
+
+    /**
+     * Get elements list for unit CKAN sync (for AJAX sequential processing).
+     *
+     * @param  int  $unitId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function sendByUnitInit($unitId)
+    {
+        $unit = Unit::find($unitId);
+
+        if (!$unit) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unit kerja tidak ditemukan.',
+            ], 404);
+        }
+
+        $isAdministrator = $this->isGlobalAdministrator();
+        if (!$isAdministrator && (string) auth()->user()->id_unit !== (string) $unit->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda hanya dapat mengirim data dari unit kerja sendiri.',
+            ], 403);
+        }
+
+        $elements = Element::where('unit_id', $unit->id)->orderBy('nama')->get();
+
+        if ($elements->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada element di unit ini.',
+            ], 400);
+        }
+
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
+
+        $elementsData = $elements->map(function ($element) {
+            return [
+                'id' => $element->id,
+                'nama' => $element->nama,
+                'group' => $element->group ?? 'Umum',
+                'keterangan' => $element->keterangan,
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'success' => true,
+            'unit' => [
+                'id' => $unit->id,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'elements' => $elementsData,
+            'awal_tahun' => (int)$awalTahun,
+            'akhir_tahun' => (int)$akhirTahun,
+            'total_elements' => count($elementsData),
+        ]);
+    }
+
+    /**
+     * Send single element for unit CKAN sync (called via AJAX sequentially).
+     *
+     * @param  int  $unitId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function sendByUnitElement($unitId)
+    {
+        $unit = Unit::find($unitId);
+
+        if (!$unit) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unit kerja tidak ditemukan.',
+            ], 404);
+        }
+
+        $isAdministrator = $this->isGlobalAdministrator();
+        if (!$isAdministrator && (string) auth()->user()->id_unit !== (string) $unit->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda hanya dapat mengirim data dari unit kerja sendiri.',
+            ], 403);
+        }
+
+        $elementId = request()->get('element_id');
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
+
+        $element = Element::where('unit_id', $unit->id)->where('id', $elementId)->firstOrFail();
+
+        // 1. Buat definisi fields (kolom)
+        $fields = [
+            ['id' => 'kode', 'type' => 'text'],
+            ['id' => 'indikator', 'type' => 'text'],
+            ['id' => 'satuan', 'type' => 'text'],
+            ['id' => 'jenis', 'type' => 'text'],
+            ['id' => 'urusan', 'type' => 'text'],
+        ];
+
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $fields[] = ['id' => (string)$thn, 'type' => 'numeric'];
+        }
+
+        // 2. Susun records untuk element ini
+        $records = [];
+        $subElements = SubElement::where('element_id', $element->id)->get();
+        foreach ($subElements as $item) {
+            $row = [
+                'kode' => $item->kode ?? '',
+                'indikator' => $item->nama,
+                'satuan' => $item->satuan,
+                'jenis' => $item->jenis,
+                'urusan' => $item->group ?? $element->nama,
+            ];
+
+            for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+                $row[(string)$thn] = $item->hasSubElementTahun($thn);
+            }
+
+            $records[] = $row;
+        }
+
+        if (empty($records)) {
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'skipped',
+                'message' => 'Tidak ada sub-element',
+            ]);
+        }
+
+        $unitKode = Str::slug($unit->nama_singkat ?? $unit->nama);
+        $unitImageUrl = null;
+        if (isset($unit->image_url) && $unit->image_url) {
+            $unitImageUrl = $unit->image_url;
+        } elseif (isset($unit->logo_url) && $unit->logo_url) {
+            $unitImageUrl = $unit->logo_url;
+        } elseif ($unit->logo) {
+            $unitImageUrl = asset('storage/unit/thumbnail/' . $unit->logo);
+        }
+
+        // 3. Susun payload
+        $payload = [
+            'unit' => [
+                'kode' => $unitKode,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'topik' => $element->group ?? 'Umum',
+            'element' => [
+                'sismut_id' => $element->id,
+                'nama' => $element->nama,
+                'keterangan' => $element->keterangan ?? "Data {$element->nama} Kabupaten Mahakam Ulu",
+                'tahun_awal' => (int)$awalTahun,
+                'tahun_akhir' => (int)$akhirTahun,
+            ],
+            'fields' => $fields,
+            'records' => $records,
+            'primary_key' => ['kode']
+        ];
+
+        if ($unitImageUrl) {
+            $payload['unit']['image_url'] = $unitImageUrl;
+        }
+
+        // 4. Kirim ke CKAN
+        $apiUrl = config('services.ckan.endpoint') . '/api/3/action/sismut_sync_dataset';
+        $headers = [
+            'Authorization' => 'Bearer ' . config('services.ckan.api_key'),
+            'Content-Type'  => 'application/json',
+        ];
+
+        try {
+            $response = Http::withHeaders($headers)->timeout(60)->post($apiUrl, $payload);
+            $body = $response->json();
+
+            if ($response->successful() && ($body['success'] ?? false)) {
+                $action = $body['result']['action'] ?? 'disinkronkan';
+                return response()->json([
+                    'success' => true,
+                    'element' => $element->nama,
+                    'status' => 'success',
+                    'message' => "Berhasil {$action}",
+                ]);
+            }
+
+            $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
+            Log::error('Error send CKAN element in sendByUnit', [
+                'unit_id' => $unit->id,
+                'element_id' => $element->id,
+                'error' => $errMsg,
+            ]);
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'failed',
+                'message' => $errMsg,
+            ]);
+
+        } catch (\Throwable $th) {
+            Log::error('Exception send CKAN element in sendByUnit', [
+                'unit_id' => $unit->id,
+                'element_id' => $element->id,
+                'error' => $th->getMessage(),
+                'trace' => $th->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'error',
+                'message' => $th->getMessage(),
+            ]);
+        }
+    }
+
+    public function sendCkanByUnit($unitId)
         {
             $unit = Unit::find($unitId);
 

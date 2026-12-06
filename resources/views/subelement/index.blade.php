@@ -309,44 +309,12 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div class="modal fade " id="sendCkan" tabindex="-1" role="dialog" aria-labelledby="jeniDataMenuModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content ">
-                <div class="modal-header">
-                    <h5 id="sendCkanLabel">Kirim {{ ucwords(str_replace([':', '_', '*'], ' ', $title)) }} ke CKAN</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
-                            aria-hidden="true">&times;</span></button>
-
-                </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label for="tahun">Pilih Tahun</label>
-                        <div class="input-group input-group-danger">
-                            <input type="text" id="awal_tahun" class="form-control"
-                                placeholder="{{ $subYear }}">
-
-                            <span class="input-group-prepend ">
-                                <label class="input-group-text">s/d</label>
-                            </span>
-                            <input type="text" id="akhir_tahun" class="form-control"
-                                placeholder="{{ $year }}">
-
-                        </div>
-                        <b id="textSendCkanEror" class="text-danger"></b>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="Kirim"
-                        id="btnSendDataCkan">Kirim <i class="ik ik-send"></i></button>
-                </div>
-            </div>
         </div>
-    </div>
-@endsection
+        </div>
 
-@push('style')
+        @endsection
+
+        @push('style')
     <!-- DataTables -->
     <link rel="stylesheet" href="{{ asset('plugins/DataTables/css/datatables.css') }}">
 @endpush
@@ -491,8 +459,230 @@
 
         });
 
+        // Send CKAN sequential per sub-element - Bootstrap modal for year picker, SweetAlert for progress
         $('.btnSendCkan').on('click', function(e) {
-            $('#sendCkan').modal('show');
+            e.preventDefault();
+            const elementId = '{{ $Element_id }}';
+            const elementName = '{{ $title }}';
+            const unitName = '{{ $unit->nama ?? "Unit" }}';
+
+            console.log('[CKAN SubElement] Button clicked, element:', elementId);
+
+            // Create and show Bootstrap modal for year picker
+            const yearModalHtml = `
+                <div class="modal fade" id="ckanYearModal" tabindex="-1" role="dialog" aria-labelledby="ckanYearModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="ckanYearModalLabel">Pilih Range Tahun</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label for="se_awal_tahun">Tahun Awal</label>
+                                    <input type="number" id="se_awal_tahun" class="form-control" value="{{ $subYear }}" min="2000" max="2100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="se_akhir_tahun">Tahun Akhir</label>
+                                    <input type="number" id="se_akhir_tahun" class="form-control" value="{{ $year }}" min="2000" max="2100">
+                                </div>
+                                <div id="se_year_error" class="text-danger small mt-2"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                                <button type="button" class="btn btn-success" id="se_confirm_btn">Lanjutkan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Remove any existing modal
+            $('#ckanYearModal').remove();
+            $('body').append(yearModalHtml);
+            $('#ckanYearModal').modal('show');
+            $('#se_awal_tahun').focus();
+
+            // Handle confirm click
+            $('#se_confirm_btn').off('click').on('click', function() {
+                const awal = parseInt($('#se_awal_tahun').val());
+                const akhir = parseInt($('#se_akhir_tahun').val());
+                
+                if (!awal || !akhir) {
+                    $('#se_year_error').text('Tahun awal dan akhir wajib diisi');
+                    return;
+                }
+                if (awal > akhir) {
+                    $('#se_year_error').text('Tahun awal tidak boleh lebih besar dari tahun akhir');
+                    return;
+                }
+                
+                console.log('[CKAN SubElement] Year selected:', awal, '-', akhir);
+                
+                // Close Bootstrap modal
+                $('#ckanYearModal').modal('hide');
+                
+                // Start SweetAlert progress bar after modal hides
+                $('#ckanYearModal').on('hidden.bs.modal', function() {
+                    $(this).off('hidden.bs.modal'); // Clean up
+                    runSequential(elementId, awal, akhir, elementName, unitName);
+                });
+            });
+
+            async function runSequential(elementId, awalTahun, akhirTahun, elementName, unitName) {
+                try {
+                    // Create SweetAlert progress bar modal
+                    Swal.fire({
+                        title: 'Mengirim Sub-Element ke CKAN...',
+                        html: `
+                            <div>Element: <strong>${elementName}</strong></div>
+                            <div class="text-muted small">Unit: ${unitName} | Tahun: ${awalTahun} - ${akhirTahun}</div>
+                            <div class="mt-3">
+                                <div class="progress" style="height: 25px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%" id="ckan-se-progress-bar">0%</div>
+                                </div>
+                                <div class="mt-2" id="ckan-se-progress-text">Mengambil daftar sub-element...</div>
+                                <div class="mt-2 small text-muted" id="ckan-se-current-subelement"></div>
+                            </div>
+                            <div class="mt-3" id="ckan-se-results" style="display:none;"></div>
+                        `,
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        showCancelButton: true,
+                        cancelButtonText: 'Batal',
+                        cancelButtonColor: '#dc3545',
+                        onOpen: () => {
+                            // Focus cancel button
+                            const cancelBtn = Swal.getPopup().querySelector('.swal2-cancel');
+                            if (cancelBtn) cancelBtn.focus();
+                        }
+                    });
+
+                    // Step 1: Get sub-elements list
+                    $('#ckan-se-progress-text').text('Mengambil daftar sub-element...');
+                    const initUrl = `/sendsubelmentckan/init/${elementId}`;
+                    console.log('[CKAN SubElement] Fetching init:', initUrl);
+                    const initResponse = await fetch(initUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({
+                            awal_tahun: awalTahun,
+                            akhir_tahun: akhirTahun
+                        })
+                    });
+
+                    const initData = await initResponse.json();
+                    console.log('[CKAN SubElement] Init response:', initData);
+
+                    if (!initData.success) {
+                        throw new Error(initData.message || 'Gagal memulai sinkronisasi sub-element');
+                    }
+
+                    const subElements = initData.subElements;
+                    const total = subElements.length;
+                    let successCount = 0;
+                    let failCount = 0;
+                    let resultsHtml = '<div class="list-group mt-2">';
+
+                    // Step 2: Process each sub-element sequentially
+                    for (let i = 0; i < total; i++) {
+                        const subElement = subElements[i];
+                        const progress = Math.round(((i + 1) / total) * 100);
+
+                        // Update UI
+                        $('#ckan-se-progress-bar').css('width', progress + '%').text(progress + '%');
+                        $('#ckan-se-progress-text').text(`Memproses ${i + 1} dari ${total} sub-element...`);
+                        $('#ckan-se-current-subelement').text(`Sub-Element: ${subElement.nama} (${subElement.kode})`);
+
+                        // Call API for this sub-element
+                        const subElementUrl = `/sendsubelmentckan/subelement/${elementId}`;
+                        console.log('[CKAN SubElement] Processing sub-element:', subElement.nama, 'URL:', subElementUrl);
+                        const subElementResponse = await fetch(subElementUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({
+                                sub_element_id: subElement.id,
+                                awal_tahun: awalTahun,
+                                akhir_tahun: akhirTahun
+                            })
+                        });
+
+                        const subElementData = await subElementResponse.json();
+                        console.log('[CKAN SubElement] Sub-element response:', subElementData);
+
+                        // Build result item
+                        const statusClass = subElementData.success ? 'list-group-item-success' : 'list-group-item-danger';
+                        const statusIcon = subElementData.success ? '✓' : '✗';
+                        resultsHtml += `
+                            <div class="list-group-item ${statusClass} small">
+                                <strong>${statusIcon} ${subElementData.sub_element}</strong><br>
+                                <small class="text-muted">${subElementData.message}</small>
+                            </div>
+                        `;
+
+                        if (subElementData.success) {
+                            successCount++;
+                        } else {
+                            failCount++;
+                        }
+
+                        // Show results panel
+                        $('#ckan-se-results').html(resultsHtml + '</div>').show();
+
+                        // Small delay to show progress visually
+                        await new Promise(r => setTimeout(r, 300));
+                    }
+
+                    // Final summary
+                    $('#ckan-se-progress-text').text('Selesai!');
+                    $('#ckan-se-current-subelement').text(`Berhasil: ${successCount}, Gagal: ${failCount} dari ${total}`);
+
+                    // Change progress bar color based on result
+                    const $progressBar = $('#ckan-se-progress-bar');
+                    if (failCount === 0) {
+                        $progressBar.removeClass('bg-warning bg-danger').addClass('bg-success');
+                    } else if (successCount === 0) {
+                        $progressBar.removeClass('bg-success bg-warning').addClass('bg-danger');
+                    } else {
+                        $progressBar.removeClass('bg-success bg-danger').addClass('bg-warning');
+                    }
+
+                    // Show confirm button to close
+                    const swalPopup = Swal.getPopup();
+                    if (swalPopup) {
+                        swalPopup.querySelector('.swal2-cancel').textContent = 'Tutup';
+                        swalPopup.querySelector('.swal2-cancel').style.display = 'inline-block';
+                    }
+
+                    // Auto reload page after 2 seconds if all success
+                    if (failCount === 0) {
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
+                    }
+
+                } catch (error) {
+                    console.error('[CKAN SubElement] Error:', error);
+                    console.error('[CKAN SubElement] Error stack:', error.stack);
+                    $('#ckan-se-progress-bar').removeClass('bg-success bg-warning').addClass('bg-danger');
+                    $('#ckan-se-progress-text').text('Error: ' + error.message);
+                    const swalPopup = Swal.getPopup();
+                    if (swalPopup) {
+                        swalPopup.querySelector('.swal2-cancel').textContent = 'Tutup';
+                    }
+                }
+            }
         });
     </script>
     <script type="text/javascript" src="{{ asset('dist/js/moment.min.js') }}"></script>

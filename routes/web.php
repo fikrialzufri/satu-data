@@ -83,6 +83,14 @@ Route::group(['middleware' => 'auth'], function () {
             '/sendelementunitckan/{unit_id}',
             [SubElementController::class, 'sendByUnit']
         )->middleware('permission:create-element')->name('element.ckan.unit');
+    Route::post(
+            '/sendelementunitckan/init/{unit_id}',
+            [SubElementController::class, 'sendByUnitInit']
+        )->middleware('permission:create-element')->name('element.ckan.unit.init');
+    Route::post(
+            '/sendelementunitckan/element/{unit_id}',
+            [SubElementController::class, 'sendByUnitElement']
+        )->middleware('permission:create-element')->name('element.ckan.unit.element');
 
         Route::post(
                 '/sendunitckan/{unit_id}',
@@ -100,6 +108,14 @@ Route::group(['middleware' => 'auth'], function () {
             '/sendsubelmentckan/{id}',
             [SubElementController::class, 'sendckan']
         )->name('sub-element.ckan');
+    Route::post(
+            '/sendsubelmentckan/init/{id}',
+            [SubElementController::class, 'sendckanInit']
+        )->name('sub-element.ckan.init');
+    Route::post(
+            '/sendsubelmentckan/subelement/{id}',
+            [SubElementController::class, 'sendckanSubElement']
+        )->name('sub-element.ckan.subelement');
 
     Route::resource('jenis_data', JenisDataController::class);
     Route::resource('jenis_unit', JenisUnitController::class);

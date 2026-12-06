@@ -92,10 +92,11 @@
                             </button>
                         @endcan
                         @can('create-' . $route)
-                            <form action="{{ route('element.ckan.unit', $unit_id) }}" method="POST" class="element-catalog-inline-form">
+                            <form action="{{ route('element.ckan.unit', $unit_id) }}" method="POST" class="element-catalog-inline-form send-ckan-unit-form">
                                 @csrf
-                                <button type="submit" class="element-secondary-button element-ckan-bulk-button">
+                                <button type="submit" class="element-secondary-button element-ckan-bulk-button send-ckan-unit-btn" data-unit-id="{{ $unit_id }}" data-unit-name="{{ $title }}">
                                     <i class="ik ik-send mr-1"></i> Kirim unit ke CKAN
+                                    <span class="spinner-border spinner-border-sm d-none ml-1" role="status" aria-hidden="true"></span>
                                 </button>
                             </form>
                         @endcan
@@ -191,10 +192,11 @@
                                                 </button>
                                             @endcan
                                             @can('create-' . $route)
-                                                <form action="{{ route($route . '.ckan', $item->id) }}?page={{ request('page') }}" method="POST" style="display:inline;">
+                                                <form action="{{ route($route . '.ckan', $item->id) }}?page={{ request('page') }}" method="POST" style="display:inline;" class="send-ckan-element-form">
                                                     {{ csrf_field() }}
-                                                    <button type="submit" class="element-action-button success" title="Kirim ke CKAN">
+                                                    <button type="submit" class="element-action-button success send-ckan-element-btn" title="Kirim ke CKAN" data-element-name="{{ $item->nama }}">
                                                         <i class="ik ik-send"></i>
+                                                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                                                     </button>
                                                 </form>
                                             @endcan
@@ -325,4 +327,256 @@
             });
         </script>
     @endif
+
+    <!-- Send CKAN Loading Handlers -->
+    <script>
+        // Individual element sendckan
+        $(document).on('click', '.send-ckan-element-btn', function(e) {
+            e.preventDefault();
+            const $btn = $(this);
+            const $form = $btn.closest('.send-ckan-element-form');
+            const actionUrl = $form.attr('action');
+            const elementName = $btn.data('element-name');
+
+            console.log('[CKAN Element] Button clicked, action:', actionUrl);
+
+            // Disable button, show spinner
+            $btn.prop('disabled', true);
+            $btn.find('.ik-send').addClass('d-none');
+            $btn.find('.spinner-border').removeClass('d-none');
+
+            // Show SweetAlert with progress
+            Swal.fire({
+                title: 'Mengirim ke CKAN...',
+                html: `
+                    <div>Element: <strong>${elementName}</strong></div>
+                    <div class="mt-3">
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%" id="ckan-progress-bar">0%</div>
+                        </div>
+                        <div class="mt-2" id="ckan-progress-text">Mengirim...</div>
+                    </div>
+                `,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Tutup',
+                cancelButtonColor: '#dc3545',
+                onOpen: () => {
+                    processCkanElement(actionUrl);
+                },
+                onClose: () => {
+                    $btn.prop('disabled', false);
+                    $btn.find('.ik-send').removeClass('d-none');
+                    $btn.find('.spinner-border').addClass('d-none');
+                }
+            });
+        });
+
+        async function processCkanElement(actionUrl) {
+            try {
+                $('#ckan-progress-bar').css('width', '50%').text('50%');
+                $('#ckan-progress-text').text('Mengirim data ke CKAN...');
+
+                const response = await fetch(actionUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+
+                const data = await response.json();
+                console.log('[CKAN Element] Response:', data);
+
+                $('#ckan-progress-bar').css('width', '100%').text('100%');
+
+                if (data.success) {
+                    $('#ckan-progress-bar').removeClass('bg-warning bg-danger').addClass('bg-success');
+                    $('#ckan-progress-text').text('Berhasil: ' + data.message);
+                } else {
+                    $('#ckan-progress-bar').removeClass('bg-success bg-warning').addClass('bg-danger');
+                    $('#ckan-progress-text').text('Gagal: ' + data.message);
+                }
+
+                Swal.getPopup().querySelector('.swal2-cancel').textContent = 'Tutup';
+                Swal.getPopup().querySelector('.swal2-cancel').style.display = 'inline-block';
+
+                if (data.success) {
+                    setTimeout(() => window.location.reload(), 1500);
+                }
+
+            } catch (error) {
+                console.error('[CKAN Element] Error:', error);
+                $('#ckan-progress-bar').removeClass('bg-success bg-warning').addClass('bg-danger');
+                $('#ckan-progress-text').text('Error: ' + error.message);
+                Swal.getPopup().querySelector('.swal2-cancel').textContent = 'Tutup';
+            }
+        }
+
+        // Unit bulk sendckan (sends all elements for unit) - SEQUENTIAL PER ELEMENT
+        $(document).on('click', '.send-ckan-unit-btn', function(e) {
+            e.preventDefault();
+            const $btn = $(this);
+            const unitId = $btn.data('unit-id');
+            const unitName = $btn.data('unit-name');
+
+            console.log('[CKAN Unit] Button clicked, unit:', unitId);
+
+            // Disable button, show spinner
+            $btn.prop('disabled', true);
+            $btn.find('.ik-send').addClass('d-none');
+            $btn.find('.spinner-border').removeClass('d-none');
+
+            // Show SweetAlert with progress bar
+            Swal.fire({
+                title: 'Mengirim Unit ke CKAN...',
+                html: `
+                    <div>Unit: <strong>${unitName}</strong></div>
+                    <div class="mt-3">
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%" id="ckan-unit-progress-bar">0%</div>
+                        </div>
+                        <div class="mt-2" id="ckan-unit-progress-text">Mengambil daftar element...</div>
+                        <div class="mt-2 small text-muted" id="ckan-unit-current-element"></div>
+                    </div>
+                    <div class="mt-3" id="ckan-unit-results" style="display:none;"></div>
+                `,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Batal',
+                cancelButtonColor: '#dc3545',
+                onOpen: () => {
+                    processCkanUnitSequential(unitId, unitName);
+                },
+                onClose: () => {
+                    $btn.prop('disabled', false);
+                    $btn.find('.ik-send').removeClass('d-none');
+                    $btn.find('.spinner-border').addClass('d-none');
+                }
+            });
+        });
+
+        async function processCkanUnitSequential(unitId, unitName) {
+            try {
+                // Step 1: Get elements list
+                $('#ckan-unit-progress-text').text('Mengambil daftar element...');
+                const initUrl = `/sendelementunitckan/init/${unitId}`;
+                console.log('[CKAN Unit] Fetching init:', initUrl);
+                const initResponse = await fetch(initUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+
+                const initData = await initResponse.json();
+                console.log('[CKAN Unit] Init response:', initData);
+
+                if (!initData.success) {
+                    throw new Error(initData.message || 'Gagal memulai sinkronisasi unit');
+                }
+
+                const elements = initData.elements;
+                const total = elements.length;
+                let successCount = 0;
+                let failCount = 0;
+                let resultsHtml = '<div class="list-group mt-2">';
+
+                // Step 2: Process each element sequentially
+                for (let i = 0; i < total; i++) {
+                    const element = elements[i];
+                    const progress = Math.round(((i + 1) / total) * 100);
+
+                    // Update UI
+                    $('#ckan-unit-progress-bar').css('width', progress + '%').text(progress + '%');
+                    $('#ckan-unit-progress-text').text(`Memproses ${i + 1} dari ${total} element...`);
+                    $('#ckan-unit-current-element').text(`Element: ${element.nama} (${element.group})`);
+
+                    // Call API for this element
+                    const elementUrl = `/sendelementunitckan/element/${unitId}`;
+                    console.log('[CKAN Unit] Processing element:', element.nama, 'URL:', elementUrl);
+                    const elementResponse = await fetch(elementUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({
+                            element_id: element.id,
+                            awal_tahun: initData.awal_tahun,
+                            akhir_tahun: initData.akhir_tahun
+                        })
+                    });
+
+                    const elementData = await elementResponse.json();
+                    console.log('[CKAN Unit] Element response:', elementData);
+
+                    // Build result item
+                    const statusClass = elementData.success ? 'list-group-item-success' : 'list-group-item-danger';
+                    const statusIcon = elementData.success ? '✓' : '✗';
+                    resultsHtml += `
+                        <div class="list-group-item ${statusClass} small">
+                            <strong>${statusIcon} ${elementData.element}</strong><br>
+                            <small class="text-muted">${elementData.message}</small>
+                        </div>
+                    `;
+
+                    if (elementData.success) {
+                        successCount++;
+                    } else {
+                        failCount++;
+                    }
+
+                    // Show results panel
+                    $('#ckan-unit-results').html(resultsHtml + '</div>').show();
+
+                    // Small delay to show progress visually
+                    await new Promise(r => setTimeout(r, 300));
+                }
+
+                // Final summary
+                $('#ckan-unit-progress-text').text('Selesai!');
+                $('#ckan-unit-current-element').text(`Berhasil: ${successCount}, Gagal: ${failCount} dari ${total}`);
+
+                // Change progress bar color based on result
+                const $progressBar = $('#ckan-unit-progress-bar');
+                if (failCount === 0) {
+                    $progressBar.removeClass('bg-warning bg-danger').addClass('bg-success');
+                } else if (successCount === 0) {
+                    $progressBar.removeClass('bg-success bg-warning').addClass('bg-danger');
+                } else {
+                    $progressBar.removeClass('bg-success bg-danger').addClass('bg-warning');
+                }
+
+                // Show confirm button to close
+                Swal.getPopup().querySelector('.swal2-cancel').textContent = 'Tutup';
+                Swal.getPopup().querySelector('.swal2-cancel').style.display = 'inline-block';
+
+                // Auto reload page after 2 seconds if all success
+                if (failCount === 0) {
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                }
+
+            } catch (error) {
+                console.error('[CKAN Unit] Error:', error);
+                console.error('[CKAN Unit] Error stack:', error.stack);
+                $('#ckan-unit-progress-bar').removeClass('bg-success bg-warning').addClass('bg-danger');
+                $('#ckan-unit-progress-text').text('Error: ' + error.message);
+                Swal.getPopup().querySelector('.swal2-cancel').textContent = 'Tutup';
+            }
+        }
+    </script>
 @endpush

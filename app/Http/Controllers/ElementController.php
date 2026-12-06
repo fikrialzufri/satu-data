@@ -600,9 +600,10 @@ class ElementController extends Controller
 
     /**
      * Send CKAN - Kirim element + sub-elements ke sismut_sync_dataset.
+     * AJAX version for sequential processing with progress bar.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse
      */
     public function sendckan($id)
     {
@@ -649,7 +650,10 @@ class ElementController extends Controller
         }
 
         if (empty($records)) {
-            return redirect()->back()->with('message', 'Tidak ada data sub-element untuk dikirim.')->with('Class', 'warning')->with('icon', 'warning');
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada data sub-element untuk dikirim.',
+            ], 400);
         }
 
         // 3. Susun payload lengkap (mirip Postman collection)
@@ -699,19 +703,38 @@ class ElementController extends Controller
 
             if ($response->successful() && ($body['success'] ?? false)) {
                 $action = $body['result']['action'] ?? 'disinkronkan';
-                $message = "Dataset '{$element->nama}' berhasil {$action} ke Portal Satu Data CKAN.";
-                return redirect()->back()->with('message', $message)->with('Class', 'success')->with('icon', 'success');
+                return response()->json([
+                    'success' => true,
+                    'element' => $element->nama,
+                    'status' => 'success',
+                    'message' => "Berhasil {$action}",
+                ]);
             }
 
             $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
-            return redirect()->back()->with('message', "Gagal kirim: {$errMsg}")->with('Class', 'danger')->with('icon', 'error');
-        } catch (\Throwable $th) {
             Log::error('Error send CKAN element', [
+                'element_id' => $element->id,
+                'error' => $errMsg,
+            ]);
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'failed',
+                'message' => $errMsg,
+            ]);
+
+        } catch (\Throwable $th) {
+            Log::error('Exception send CKAN element', [
                 'element_id' => $element->id,
                 'error' => $th->getMessage(),
                 'trace' => $th->getTraceAsString()
             ]);
-            return redirect()->back()->with('message', 'Error: ' . $th->getMessage())->with('Class', 'danger')->with('icon', 'error');
+            return response()->json([
+                'success' => false,
+                'element' => $element->nama,
+                'status' => 'error',
+                'message' => $th->getMessage(),
+            ]);
         }
     }
 
