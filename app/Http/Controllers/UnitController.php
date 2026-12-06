@@ -2,19 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
+use App\Models\Group;
 use App\Models\JenisUnit;
-use App\Models\Role;
+use App\Models\JenisData;
 use App\Models\Unit;
+use App\Models\SubElementTahun;
+use App\Models\KategoriInfografik;
+use App\Models\Infografik;
+use App\Models\Element;
+use App\Models\Role;
 use App\Models\User;
 use App\Traits\CrudTrait;
 use Illuminate\Http\Request;
 use Str;
 use Storage;
-use DB;
 use Auth;
 use Illuminate\Support\Facades\Http;
-
 use Intervention\Image\Facades\Image;
+use App\Services\CkanService;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class UnitController extends Controller
 {
@@ -49,6 +57,10 @@ class UnitController extends Controller
             [
                 'name'    => 'jenis_unit',
                 'alias'    => 'Jenis',
+            ],
+            [
+                'name'    => 'total_nilai',
+                'alias'    => 'Total Nilai',
             ],
         ];
     }
@@ -85,6 +97,10 @@ class UnitController extends Controller
 
     public function index()
     {
+        // sort from request
+        $this->sort = request()->get('sort', $this->sort);
+        $this->desc = request()->get('desc', $this->desc);
+
         //nama title
         if (!isset($this->title)) {
             $title =  ucwords($this->route);
@@ -203,6 +219,14 @@ class UnitController extends Controller
         //akhir pencarian --------------------------------
         // relatio
         // sort by
+        // Add total_nilai subquery (all years)
+        $query->addSelect([
+            'total_nilai' => SubElementTahun::selectRaw('COALESCE(SUM(sub_element_tahun.nilai), 0)')
+                ->join('sub_element', 'sub_element_tahun.sub_element_id', '=', 'sub_element.id')
+                ->join('element', 'sub_element.element_id', '=', 'element.id')
+                ->whereColumn('element.unit_id', 'unit.id')
+        ]);
+
         if ($this->user) {
             if (!Auth::user()->hasRole('superadmin') && !Auth::user()->hasRole('admin')) {
                 $query->where('user_id', Auth::user()->id);

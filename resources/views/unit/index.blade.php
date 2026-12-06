@@ -60,7 +60,16 @@
                                     <th width="5%" class="text-center">No</th>
                                     @foreach ($configHeaders as $key => $header)
                                         @if (isset($header['alias']))
-                                            <th class="text-center">{{ ucfirst($header['alias']) }}</th>
+                                            <th class="text-center">
+                                                <a href="{{ request()->url() }}?{{ http_build_query(array_merge(request()->except(['sort', 'desc']), ['sort' => $header['name'], 'desc' => request()->get('sort') == $header['name'] && request()->get('desc') != 'desc' ? 'desc' : 'asc'])) }}" class="sort-link">
+                                                    {{ ucfirst($header['alias']) }}
+                                                    @if (request()->get('sort') == $header['name'])
+                                                        <i class="fas fa-sort-{{ request()->get('desc') == 'desc' ? 'down' : 'up' }} ml-1"></i>
+                                                    @else
+                                                        <i class="fas fa-sort ml-1 text-muted"></i>
+                                                    @endif
+                                                </a>
+                                            </th>
                                         @else
                                             <th class="text-center">{{ ucfirst($header['name']) }}</th>
                                         @endif

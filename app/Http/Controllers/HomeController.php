@@ -101,7 +101,6 @@ class HomeController extends Controller
                 ->join('sub_element', 'sub_element_tahun.sub_element_id', '=', 'sub_element.id')
                 ->join('element', 'sub_element.element_id', '=', 'element.id')
                 ->join('unit', 'element.unit_id', '=', 'unit.id')
-                ->where('sub_element_tahun.tahun', $tahun)
                 ->whereIn('unit.id', $unitIds)
                 ->groupBy('unit.id', 'unit.nama')
                 ->get()

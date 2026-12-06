@@ -413,7 +413,7 @@
                 type: 'serial',
                 dataProvider: grafikGroup,
                 categoryField: 'country',
-                rotate: true,
+                rotate: false,
                 startDuration: .7,
                 fontFamily: 'Nunito Sans',
                 graphs: [{
@@ -429,25 +429,29 @@
                     axisAlpha: 0,
                     tickLength: 0,
                     fontSize: 11,
-                    color: '#536b65'
+                    color: '#536b65',
+                    labelRotation: 45,
+                    autoWrap: true,
+                    labelWrap: true,
+                    truncateLabels: false
                 },
                 valueAxes: [{
                     gridAlpha: .08,
                     axisAlpha: 0,
                     minimum: 0,
-                    position: 'top',
                     fontSize: 10,
-                    color: '#8a9d97'
+                    color: '#8a9d97',
+                    title: 'Total Nilai'
                 }],
                 chartCursor: {
                     cursorAlpha: 0,
                     zoomable: false,
                     categoryBalloonEnabled: false
                 },
-                marginTop: 8,
+                marginTop: 20,
                 marginRight: 30,
-                marginLeft: 4,
-                marginBottom: 8
+                marginLeft: 60,
+                marginBottom: 150
             });
         }
 
