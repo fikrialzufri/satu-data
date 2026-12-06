@@ -514,7 +514,7 @@ class UnitController extends Controller
 
         $page = request()->get('page');
 
-        $apiURL = 'http://ckan.mahakamulukab.go.id/api/action/organization_create';
+        $apiURL = config('services.ckan.endpoint') . '/api/action/organization_create';
 
         // POST Data
         $postInput = [

@@ -1029,7 +1029,7 @@ class SubElementController extends Controller
             $unitImageUrl = $unit->logo_url;
         } elseif ($unit->logo) {
             $unitImageUrl = asset('storage/unit/thumbnail/' . $unit->logo);
-    }
+        }
 
         $payload = [
             'unit' => [
@@ -1056,7 +1056,7 @@ class SubElementController extends Controller
         }
 
         // 4. Kirim ke CKAN (Hanya 1 kali request)
-        $apiUrl = 'http://ckan.mahakamulukab.go.id/api/3/action/sismut_sync_dataset';
+        $apiUrl = config('services.ckan.endpoint') . '/api/3/action/sismut_sync_dataset';
 
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . env('CKAN_API_TOKEN'),
@@ -1158,14 +1158,14 @@ class SubElementController extends Controller
     }
 
     private function ensureCkanPackage(Element $element, Unit $unit): bool
-    {
-        $headers = [
-            'Authorization' => env('CKAN_AUTH'),
-            'Content-Type' => 'application/json',
-        ];
+        {
+            $headers = [
+                'Authorization' => config('services.ckan.api_key'),
+                'Content-Type' => 'application/json',
+            ];
         $ownerOrg = Str::slug($unit->nama_singkat);
         $packageName = Str::slug($element->nama . $ownerOrg);
-        $baseUrl = env('CKAN_ENDPOINT') . '/api/action/';
+        $baseUrl = config('services.ckan.endpoint') . '/api/action/';
 
         try {
             $showResponse = Http::withHeaders($headers)->post($baseUrl . 'package_show', [
@@ -1293,7 +1293,7 @@ class SubElementController extends Controller
             $nama = Str::slug($checkElement->nama . $owner_org);
             $title = $checkElement->nama;
 
-            $apiURL = env('CKAN_ENDPOINT') . '/api/action/datastore_create';
+            $apiURL = config('services.ckan.endpoint') . '/api/action/datastore_create';
 
             $postInput = [
                 'resource' => [
@@ -1307,10 +1307,10 @@ class SubElementController extends Controller
 
             Log::info('Post Input CKAN:', ['postInput' => $postInput]);
 
-            $headers = [
-                'Authorization' => env('CKAN_AUTH'),
-                'Content-Type' => 'application/json',
-            ];
+                        $headers = [
+                            'Authorization' => config('services.ckan.api_key'),
+                            'Content-Type' => 'application/json',
+                        ];
 
             $response = Http::withHeaders($headers)->post($apiURL, $postInput);
 
@@ -1328,7 +1328,7 @@ class SubElementController extends Controller
 
             if (isset($responseBody['result'])) {
                 $resource_id = $responseBody['result']['resource_id'];
-                $apiURLView = env('CKAN_ENDPOINT') . '/api/action/resource_view_create';
+                $apiURLView = config('services.ckan.endpoint') . '/api/action/resource_view_create';
                 $postInputView = [
                     'resource_id' => $resource_id,
                     'title' => 'Tabel ' . $title . " " . "(" . $subtahun . " - " . $tahun . ")",

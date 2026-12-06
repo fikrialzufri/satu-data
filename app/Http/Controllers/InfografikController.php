@@ -243,7 +243,7 @@ class InfografikController extends Controller
         $kategori = $infografik->kategoriInfografik ? $infografik->kategoriInfografik->nama : 'Umum';
         $urlSismut = route('infografik.detail', $infografik->slug);
 
-        $apiURL = env('CKAN_ENDPOINT') . '/api/action/package_create';
+        $apiURL = config('services.ckan.endpoint') . '/api/action/package_create';
 
         $postInput = [
             'Judul' => $infografik->judul,
@@ -258,9 +258,9 @@ class InfografikController extends Controller
         ];
 
         $headers = [
-            'Authorization' => env('CKAN_AUTH'),
-            'Content-Type' => 'application/json',
-        ];
+                    'Authorization' => config('services.ckan.api_key'),
+                    'Content-Type' => 'application/json',
+                ];
 
         $response = Http::withHeaders($headers)->post($apiURL, $postInput);
 
