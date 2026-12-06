@@ -981,138 +981,98 @@ class SubElementController extends Controller
     {
         $this->ensureElementAccess($id);
 
-        $query = $this->model()::query();
-        $query = $query->where('element_id', $id);
-        $data = $query->get();
-        $checkElement = Element::find($id);
+        $element = Element::findOrFail($id);
+        $unit = $element->hasUnit;
 
-        $tahun = Carbon::now()->year;
-        if (request()->get('akhir_tahun') != null) {
-            $tahun = request()->get('akhir_tahun');
+        $awalTahun = request()->get('awal_tahun', Carbon::now()->subYears(1)->year);
+        $akhirTahun = request()->get('akhir_tahun', Carbon::now()->year);
+
+        $subElements = SubElement::where('element_id', $id)->get();
+
+        // 1. Buat definisi fields (kolom)
+        $fields = [
+            ['id' => 'kode', 'type' => 'text'],
+            ['id' => 'indikator', 'type' => 'text'],
+            ['id' => 'satuan', 'type' => 'text'],
+            ['id' => 'jenis', 'type' => 'text'],
+            ['id' => 'urusan', 'type' => 'text'],
+        ];
+
+        for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+            $fields[] = ['id' => (string)$thn, 'type' => 'numeric'];
         }
 
-
-        $subtahun = Carbon::now()->subYears(1)->year;
-
-        if (request()->get('awal_tahun') != null) {
-            $subtahun = request()->get('awal_tahun');
-        }
-
-        $result = [];
-        $no = 0;
-        $listtahun = [];
-
-        $listtahun[] = [
-            'id' => 'nama',
-        ];
-        $listtahun[] = [
-            'id' => 'satuan',
-        ];
-        $listtahun[] = [
-            'id' => 'jenis',
-        ];
-        $listtahun[] = [
-            'id' => 'group',
-        ];
-
-        foreach ($data as $key => $value) {
-            $no++;
-
-            for ($i = $subtahun; $i < $tahun + 1; $i++) {
-                $result[] = [
-                    'nama' => $value->nama,
-                    'satuan' => $value->satuan,
-                    'jenis' => $value->jenis,
-                    'group' => $value->group,
-                    'tahun' => (int) $i,
-                    'nilai' => $value->hasSubElementTahun((int) $i),
-
-                ];
-                $listtahun[] = [
-                    'id' => (int) $i,
-
-                ];
-            }
-        }
-
-        // listtahun hapus data id yang sama valuesnya
-        $listtahun = array_map("unserialize", array_unique(array_map("serialize", $listtahun)));
-
-        $result = collect($result)->groupBy('nama')->map(function ($row) {
-            return $row->reduce(function ($carry, $item) {
-                $carry['nama'] = $item['nama'];
-                $carry['satuan'] = $item['satuan'];
-                $carry['jenis'] = $item['jenis'];
-                $carry['group'] = $item['group'];
-
-                $carry[$item['tahun']] = $item['tahun'];
-                $carry[$item['tahun']] = $item['nilai'];
-
-                return $carry;
-            }, []);
-        })->values()->all();
-
-        // sort result jadikan nama urutan pertama
-        $result = collect($result)->sortBy('nama')->values()->all();
-
-        $unit_id = $checkElement->unit_id;
-
-        $unit = Unit::find($unit_id);
-
-        $owner_org =  Str::slug($unit->nama_singkat);
-        $nama =  Str::slug($checkElement->nama . $owner_org);
-        $title =  $checkElement->nama;
-
-        $apiURL = env('CKAN_ENDPOINT') . '/api/action/datastore_create';
-
-        $postInput = [
-            'resource' => [
-                'package_id' => $nama,
-                'name' => $title . " " . "(" . $subtahun . " - " . $tahun . ")",
-                'format' => 'csv',
-            ],
-            'fields' => $listtahun,
-            'records' => $result,
-        ];
-
-        Log::info('Post Input:', ['postInput' => $postInput]);
-
-
-        // Headers
-        $headers = [
-            'Authorization' => env('CKAN_AUTH'),
-            'Content-Type' => 'application/json',
-        ];
-
-        $response = Http::withHeaders($headers)->post($apiURL, $postInput);
-
-        $statusCode = $response->status();
-        $responseBody = json_decode($response->getBody(), true);
-
-        // log
-        Log::info('Response Body:', ['responseBody' => $responseBody]);
-        
-
-        if ($responseBody['success'] == false) {
-            return redirect()->route($this->route . '.index', "element_id=" . $id)->with('message', ucwords(str_replace('-', ' ', $this->title)) . ' ' . $title . ' Sudah ada di CKAN')->with('Class', 'danger')->with('icon', 'error');
-        }
-
-        if (isset($responseBody['result'])) {
-
-            $resource_id = $responseBody['result']['resource_id'];
-            $apiURLView = env('CKAN_ENDPOINT') . '/api/action/resource_view_create';
-            $postInputView = [
-                'resource_id' => $resource_id,
-                'title' => 'Tabel ' .
-                    $title . " " . "(" . $subtahun . " - " . $tahun . ")",
-                "view_type" => "recline_view"
+        // 2. Susun records data
+        $records = [];
+        foreach ($subElements as $item) {
+            $row = [
+                'kode' => $item->kode ?? '',
+                'indikator' => $item->nama,
+                'satuan' => $item->satuan,
+                'jenis' => $item->jenis,
+                'urusan' => $item->group ?? $element->nama,
             ];
-            $responseView = Http::withHeaders($headers)->post($apiURLView, $postInputView);
-            $statusCode = $responseView->status();
-            $responseViewBody = json_decode($responseView->getBody(), true);
+
+            for ($thn = (int)$awalTahun; $thn <= (int)$akhirTahun; $thn++) {
+                $row[(string)$thn] = $item->hasSubElementTahun($thn);
+            }
+
+            $records[] = $row;
         }
 
-        return redirect()->route($this->route . '.index', "element_id=" . $id)->with('message', ucwords(str_replace('-', ' ', $this->title)) . ' ' . $title . ' berhasil dikirim ke ckan')->with('Class', 'success')->with('icon', 'success');
+        // 3. Susun payload lengkap
+        $unitKode = Str::slug($unit->nama_singkat ?? $unit->nama);
+        $unitImageUrl = null;
+        if (isset($unit->image_url) && $unit->image_url) {
+            $unitImageUrl = $unit->image_url;
+        } elseif (isset($unit->logo_url) && $unit->logo_url) {
+            $unitImageUrl = $unit->logo_url;
+        } elseif ($unit->logo) {
+            $unitImageUrl = asset('storage/unit/thumbnail/' . $unit->logo);
+    }
+
+        $payload = [
+            'unit' => [
+                'kode' => $unitKode,
+                'nama' => $unit->nama,
+                'nama_singkat' => $unit->nama_singkat ?? $unit->nama,
+            ],
+            'topik' => $element->group ?? $records[0]['urusan'] ?? 'Umum',
+            'element' => [
+                'sismut_id' => $element->id,
+                'nama' => $element->nama,
+                'keterangan' => $element->keterangan ?? "Data {$element->nama} Kabupaten Mahakam Ulu",
+                'tahun_awal' => (int)$awalTahun,
+                'tahun_akhir' => (int)$akhirTahun,
+            ],
+            'fields' => $fields,
+            'records' => $records,
+            'primary_key' => ['kode']
+        ];
+
+        // Tambahkan image_url ke unit jika ada
+        if ($unitImageUrl) {
+            $payload['unit']['image_url'] = $unitImageUrl;
+        }
+
+        // 4. Kirim ke CKAN (Hanya 1 kali request)
+        $apiUrl = rtrim(env('CKAN_ENDPOINT'), '/') . '/api/3/action/sismut_sync_dataset';
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . env('CKAN_API_TOKEN'),
+            'Content-Type'  => 'application/json',
+        ])->timeout(30)->post($apiUrl, $payload);
+
+        $body = $response->json();
+
+        if ($response->successful() && ($body['success'] ?? false)) {
+            $action = $body['result']['action'] ?? 'disinkronkan';
+            $message = "Dataset '{$element->nama}' berhasil {$action} ke Portal Satu Data CKAN.";
+            return redirect()->back()->with('message', $message)->with('Class', 'success')->with('icon', 'success');
+        }
+
+        $errMsg = $body['error']['message'] ?? 'Gagal menghubungi server CKAN.';
+        return redirect()->back()->with('message', "Gagal kirim: {$errMsg}")->with('Class', 'danger')->with('icon', 'error');
     }
 
     public function sendByUnit($unitId)
