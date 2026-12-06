@@ -92,26 +92,52 @@ class HomeController extends Controller
             ->get();
 
         $grafikGroup = [];
+        $allUnitsData = [];
         $unitIds = $dataUnitAll->pluck('id')->toArray();
         if (!empty($unitIds)) {
             $topUnits = SubElementTahun::select(
                 'unit.id as unit_id',
                 'unit.nama_singkat as unit_nama',
+                'unit.nama as unit_nama_full',
                 DB::raw('COUNT(DISTINCT sub_element.id) as total_filled')
             )
                 ->join('sub_element', 'sub_element_tahun.sub_element_id', '=', 'sub_element.id')
                 ->join('element', 'sub_element.element_id', '=', 'element.id')
                 ->join('unit', 'element.unit_id', '=', 'unit.id')
                 ->whereIn('unit.id', $unitIds)
-                ->groupBy('unit.id', 'unit.nama_singkat')
+                ->groupBy('unit.id', 'unit.nama_singkat', 'unit.nama')
                 ->orderByDesc('total_filled')
                 ->limit(10)
                 ->get();
 
             foreach ($topUnits as $unit) {
                 $grafikGroup[] = [
-                    'country' => $unit->unit_nama ?: $unit->nama,
+                    'country' => $unit->unit_nama ?: $unit->unit_nama_full,
                     'visits' => (int) $unit->total_filled,
+                ];
+            }
+
+            // Get ALL units for the list (sorted by count desc)
+            $allUnits = SubElementTahun::select(
+                'unit.id as unit_id',
+                'unit.nama_singkat as unit_nama',
+                'unit.nama as unit_nama_full',
+                DB::raw('COUNT(DISTINCT sub_element.id) as total_filled')
+            )
+                ->join('sub_element', 'sub_element_tahun.sub_element_id', '=', 'sub_element.id')
+                ->join('element', 'sub_element.element_id', '=', 'element.id')
+                ->join('unit', 'element.unit_id', '=', 'unit.id')
+                ->whereIn('unit.id', $unitIds)
+                ->groupBy('unit.id', 'unit.nama_singkat', 'unit.nama')
+                ->orderByDesc('total_filled')
+                ->get();
+
+            $rank = 1;
+            foreach ($allUnits as $unit) {
+                $allUnitsData[] = [
+                    'rank' => $rank++,
+                    'nama' => $unit->unit_nama ?: $unit->unit_nama_full,
+                    'total' => (int) $unit->total_filled,
                 ];
             }
         }
@@ -171,6 +197,7 @@ class HomeController extends Controller
             'pegawai',
             'pekerjaanCount',
             'grafikGroup',
+            'allUnitsData',
             'rekananCount',
             'dataUnit',
             'dataUnitAll',

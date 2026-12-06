@@ -253,7 +253,7 @@
 
         <section class="mb-4">
             <div class="row">
-                <div class="col-12">
+                <div class="col-lg-8 mb-4 mb-lg-0">
                     <div class="public-content-card h-100">
                         <div class="public-card-heading">
                             <div>
@@ -264,6 +264,33 @@
                         </div>
                         <div class="public-chart-shell public-chart-shell-element">
                             <canvas id="line_chart" height="400"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="public-content-card h-100 d-flex flex-column">
+                        <div class="public-card-heading">
+                            <div>
+                                <h3>Semua Unit</h3>
+                                <p>Daftar unit dan jumlah data terisi.</p>
+                            </div>
+                        </div>
+                        <div class="public-chart-shell public-chart-shell-element flex-grow-1" style="min-height: 400px; max-height: 400px;">
+                            <div class="unit-list-wrapper p-3" style="height: 100%; overflow-y: auto;">
+                                <div class="unit-list">
+                                    @forelse ($allUnitsData as $unit)
+                                        <div class="unit-list-item d-flex align-items-center justify-content-between py-2 border-bottom">
+                                            <div class="d-flex align-items-center">
+                                                <span class="unit-rank badge badge-pill bg-teal text-white mr-3" style="min-width: 2.5rem;">{{ $unit['rank'] }}</span>
+                                                <span class="unit-name text-truncate" style="max-width: 180px;">{{ $unit['nama'] }}</span>
+                                            </div>
+                                            <span class="unit-count font-weight-bold text-teal">{{ number_format($unit['total'], 0, ',', '.') }}</span>
+                                        </div>
+                                    @empty
+                                        <p class="text-muted text-center py-4">Belum ada data unit.</p>
+                                    @endforelse
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -453,35 +480,7 @@
                         padding: 20
                     },
                     legend: {
-                        display: true,
-                        position: 'right',
-                        labels: {
-                            fontSize: 11,
-                            color: '#536b65',
-                            padding: 12,
-                            boxWidth: 14,
-                            usePointStyle: true,
-                            pointStyle: 'circle',
-                            generateLabels: function(chart) {
-                                var data = chart.data;
-                                if (data.labels.length && data.datasets.length) {
-                                    return data.labels.map(function(label, i) {
-                                        var value = data.datasets[0].data[i];
-                                        var total = data.datasets[0].data.reduce(function(a, b) { return a + b; }, 0);
-                                        var percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                                        return {
-                                            text: (i + 1) + '. ' + label + ' - ' + value.toLocaleString('id-ID') + ' data (' + percentage + '%)',
-                                            fillStyle: data.datasets[0].backgroundColor[i],
-                                            strokeStyle: '#fff',
-                                            lineWidth: 2,
-                                            hidden: false,
-                                            index: i
-                                        };
-                                    });
-                                }
-                                return [];
-                            }
-                        }
+                        display: false
                     },
                     tooltips: {
                         callbacks: {
