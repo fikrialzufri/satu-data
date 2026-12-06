@@ -779,7 +779,7 @@ class ElementController extends Controller
         }
 
         // 4. Kirim ke CKAN (Hanya 1 kali request)
-        $apiUrl = rtrim(env('CKAN_ENDPOINT'), '/') . '/api/3/action/sismut_sync_dataset';
+        $apiUrl = 'http://ckan.mahakamulukab.go.id/api/3/action/sismut_sync_dataset';
 
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . env('CKAN_API_TOKEN'),
