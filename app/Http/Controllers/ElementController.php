@@ -7,6 +7,7 @@ use App\Models\Group;
 use App\Models\JenisData;
 use App\Models\SubElement;
 use App\Models\Unit;
+use App\Services\PdfGenerator;
 use App\Traits\CrudTrait;
 use Illuminate\Http\Request;
 use DB;
@@ -14,6 +15,7 @@ use Excel;
 use Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Satuan;
 use Carbon\Carbon;
 use Auth;
@@ -68,7 +70,7 @@ class ElementController extends Controller
                     'name'    => 'group',
                     'input'    => 'combo',
                     'alias'    => 'Group',
-                    'value' => $this->combobox('Group', 'unit_id', '=', $unit_id),
+                    'value' => $this->combobox('Group'),
                 ],
                 [
                     'name'    => 'jenis_data_id',
@@ -127,7 +129,7 @@ class ElementController extends Controller
                 'name'    => 'group',
                 'input'    => 'combo',
                 'alias'    => 'Group',
-                'value' => $this->combobox('Group', 'unit_id', '=', $unit_id),
+                'value' => $this->combobox('Group'),
                 'validasi'    => ['required'],
             ],
             [
@@ -399,6 +401,16 @@ class ElementController extends Controller
             $element->jenis_data_id = $request->jenis_data_id;
             $element->keterangan = $request->keterangan;
             $element->dokumentasi = $request->dokumentasi;
+            
+            // Handle metadata_pdf PDF upload
+            if ($request->hasFile('metadata_pdf')) {
+                $file = $request->file('metadata_pdf');
+                if ($file->isValid() && $file->getClientMimeType() === 'application/pdf') {
+                    $path = $file->store('metadata', 'public');
+                    $element->metadata_pdf = $path;
+                }
+            }
+            
             $element->unit_id = $unitId;
             $element->user_id = auth()->user()->id;
             $element->save();
@@ -471,6 +483,20 @@ class ElementController extends Controller
             $element->jenis_data_id = $request->jenis_data_id;
             $element->keterangan = $request->keterangan;
             $element->dokumentasi = $request->dokumentasi;
+            
+            // Handle metadata_pdf PDF upload
+            if ($request->hasFile('metadata_pdf')) {
+                $file = $request->file('metadata_pdf');
+                if ($file->isValid() && $file->getClientMimeType() === 'application/pdf') {
+                    // Delete old file if exists
+                    if ($element->metadata_pdf && Storage::disk('public')->exists($element->metadata_pdf)) {
+                        Storage::disk('public')->delete($element->metadata_pdf);
+                    }
+                    $path = $file->store('metadata', 'public');
+                    $element->metadata_pdf = $path;
+                }
+            }
+            
             $element->unit_id =  $unitId;
             $element->user_id = auth()->user()->id;
             $element->save();
@@ -768,5 +794,23 @@ class ElementController extends Controller
         if (!$unitId || (string) $unitId !== (string) Auth::user()->id_unit) {
             abort(403, 'Anda hanya dapat mengakses data dari unit kerja sendiri.');
         }
+    }
+
+    public function metadata($id)
+    {
+        $element = Element::findOrFail($id);
+        $this->ensureUnitAccess($element->unit_id);
+
+        if (!$element->metadata_pdf || !file_exists(storage_path('app/public/' . $element->metadata_pdf))) {
+            abort(404, 'Metadata PDF tidak ditemukan');
+        }
+
+        $filePath = storage_path('app/public/' . $element->metadata_pdf);
+        $fileName = 'metadata-' . $element->kode . '.pdf';
+
+        return response()->file($filePath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $fileName . '"',
+        ]);
     }
 }

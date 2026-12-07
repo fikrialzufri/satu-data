@@ -36,6 +36,12 @@
                     <span><i class="fas fa-building mr-2"></i>{{ $nama_unit ?: 'Unit belum ditentukan' }}</span>
                     <span><i class="fas fa-layer-group mr-2"></i>{{ $totaldata }} indikator</span>
                     <span><i class="fas fa-calendar-alt mr-2"></i>{{ $rangeLabel }}</span>
+                    @if ($metadata_pdf)
+                        <a href="{{ route('element.metadata', $element_id) }}" target="_blank" rel="noopener"
+                            class="btn btn-sm btn-light ml-2 element-metadata-hero-btn" title="Preview Metadata PDF">
+                            <i class="fas fa-file-pdf mr-1"></i> Preview Metadata
+                        </a>
+                    @endif
                 </div>
             </div>
             <div class="element-detail-hero-icon"><i class="fas fa-chart-area"></i></div>
@@ -64,23 +70,6 @@
                     <h2>Data element</h2>
                     <p>{{ $totaldata }} indikator tersedia untuk periode yang dipilih.</p>
                 </div>
-                <form action="{{ url()->current() }}" method="GET" class="element-filter-form" id="form">
-                    <input type="hidden" name="element_id" value="{{ $element_id }}">
-                    <label>
-                        <span>Mulai</span>
-                        <input type="text" class="form-control" id="subtahun" value="{{ $subtahun }}" name="subtahun"
-                            inputmode="numeric" autocomplete="off">
-                    </label>
-                    <span class="element-filter-separator">s/d</span>
-                    <label>
-                        <span>Akhir</span>
-                        <input type="text" class="form-control" id="tahun" value="{{ $tahun }}" name="tahun"
-                            inputmode="numeric" autocomplete="off">
-                    </label>
-                    <button class="btn element-filter-button" type="submit" title="Terapkan periode">
-                        <i class="fas fa-filter"></i><span>Terapkan</span>
-                    </button>
-                </form>
             </div>
 
             <div class="element-table-wrap">
@@ -94,6 +83,7 @@
                             <th colspan="{{ count($listtahun) }}" class="text-center element-year-title">Realisasi pencapaian</th>
                             <th rowspan="2">Urusan</th>
                             <th rowspan="2">Jenis</th>
+                            <th rowspan="2" class="text-center">Meta data</th>
                             <th rowspan="2" class="text-center element-col-action">Grafik</th>
                         </tr>
                         <tr class="element-year-row">
@@ -127,6 +117,15 @@
                                 <td><span class="element-tag">{{ $item->group ?: '-' }}</span></td>
                                 <td><span class="element-tag element-tag-muted">{{ $item->jenis ?: '-' }}</span></td>
                                 <td class="text-center">
+                                    @if ($item->meta_data)
+                                        <a href="{{ asset('storage/' . $item->meta_data) }}" target="_blank" rel="noopener"
+                                            class="btn btn-sm btn-light element-sub-meta-btn" data-toggle="tooltip"
+                                            title="Preview Meta Data PDF">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                    @endif
+                                </td>
+                                <td class="text-center">
                                     <button class="element-chart-button chartjenis" data-id="{{ $item->id }}"
                                         data-nama="{{ $item->nama }}" data-toggle="tooltip" data-placement="top"
                                         title="Lihat grafik {{ $item->nama }}">
@@ -136,7 +135,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ $tableColumnCount }}">
+                                <td colspan="{{ $tableColumnCount + 1 }}">
                                     <div class="element-empty-row">
                                         <i class="fas fa-inbox"></i>
                                         <strong>Belum ada data element</strong>
@@ -163,18 +162,22 @@
                 <span class="element-info-label"><i class="fas fa-file-alt mr-2"></i>Dokumentasi element</span>
                 <p>{{ $dokumentasi ?: 'Belum ada dokumentasi untuk element ini.' }}</p>
             </article>
-            <article class="element-info-card element-metadata-card">
+            <!-- <article class="element-info-card element-metadata-card">
                 <span class="element-info-label"><i class="fas fa-file-pdf mr-2"></i>Metadata element</span>
                 @if ($metadata_pdf)
                     <p>Dokumen metadata tersedia dalam format PDF.</p>
-                    <a href="{{ route('element.metadata', $element_id) }}" target="_blank" rel="noopener"
-                        class="element-primary-button element-metadata-button">
-                        <i class="fas fa-external-link-alt mr-1"></i> Buka metadata PDF
-                    </a>
+                    <div class="mt-2">
+                        <embed src="{{ asset('storage/' . $metadata_pdf) }}" type="application/pdf" width="100%" height="400px" />
+                        <br>
+                        <a href="{{ route('element.metadata', $element_id) }}" target="_blank" rel="noopener"
+                            class="element-primary-button element-metadata-button mt-2">
+                            <i class="fas fa-external-link-alt mr-1"></i> Buka metadata PDF di Tab Baru
+                        </a>
+                    </div>
                 @else
                     <p>Dokumen metadata belum tersedia.</p>
                 @endif
-            </article>
+            </article> -->
         </section>
 
         <section class="element-legend-card mb-4">

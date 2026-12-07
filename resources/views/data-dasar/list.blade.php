@@ -4,8 +4,8 @@
 
 @section('content')
     @php
-        $isUrusan = $activeType === 'urusan';
-        $items = $isUrusan ? $dataGroup : $dataUnitAll;
+        $isJenisData = $activeType === 'jenis-data';
+        $items = $isJenisData ? $dataGroup : $dataUnitAll;
         $totalItems = $items->count();
     @endphp
 
@@ -27,19 +27,19 @@
                 <h1>{{ $pageTitle }}</h1>
                 <p>{{ $pageDescription }}</p>
                 <div class="public-directory-list-meta">
-                    <span><strong>{{ number_format($totalItems, 0, ',', '.') }}</strong> {{ $isUrusan ? 'urusan' : 'unit kerja' }} tersedia</span>
-                    <span><i class="fas fa-layer-group mr-1"></i> Katalog data publik</span>
+                    <span><strong>{{ number_format($totalItems, 0, ',', '.') }}</strong> {{ $isJenisData ? 'jenis data' : 'unit kerja' }} tersedia</span>
+                    <span><i class="fas fa-database mr-1"></i> Katalog data publik</span>
                 </div>
             </div>
         </section>
 
         <div class="public-directory-list-tabs" role="tablist" aria-label="Pilih daftar data dasar">
-            <a href="{{ route('data-dasar.urusan.index') }}" class="{{ $isUrusan ? 'active' : '' }}" role="tab"
-                aria-selected="{{ $isUrusan ? 'true' : 'false' }}">
-                <i class="fas fa-layer-group mr-2"></i> Urusan
+            <a href="{{ route('data-dasar.jenis-data.index') }}" class="{{ $isJenisData ? 'active' : '' }}" role="tab"
+                aria-selected="{{ $isJenisData ? 'true' : 'false' }}">
+                <i class="fas fa-database mr-2"></i> Jenis Data
             </a>
-            <a href="{{ route('data-dasar.unit.index') }}" class="{{ !$isUrusan ? 'active' : '' }}" role="tab"
-                aria-selected="{{ !$isUrusan ? 'true' : 'false' }}">
+            <a href="{{ route('data-dasar.unit.index') }}" class="{{ !$isJenisData ? 'active' : '' }}" role="tab"
+                aria-selected="{{ !$isJenisData ? 'true' : 'false' }}">
                 <i class="fas fa-building mr-2"></i> Unit kerja
             </a>
         </div>
@@ -47,7 +47,7 @@
         <section class="public-directory-list-shell">
             <div class="public-directory-list-heading">
                 <div>
-                    <p class="public-section-kicker mb-1">{{ $isUrusan ? 'Kategori sektoral' : 'Penyedia data' }}</p>
+                    <p class="public-section-kicker mb-1">{{ $isJenisData ? 'Kategori sektoral' : 'Penyedia data' }}</p>
                     <h2>{{ $pageTitle }}</h2>
                 </div>
                 <span class="public-gallery-total"><i class="fas fa-database mr-1"></i> {{ number_format($totalItems, 0, ',', '.') }} data</span>
@@ -70,14 +70,14 @@
                     <div class="col-xl-3 col-md-6 mb-3" data-directory-list-item
                         data-search-text="{{ strtolower($item->nama . ' ' . ($item->nama_singkat ?? '') . ' ' . ($item->slug ?? '') . ' ' . ($item->jenis_unit ?? '')) }}"
                         @if ($index >= 8) style="display: none;" @endif>
-                        @if ($isUrusan)
+                        @if ($isJenisData)
                             <a href="{{ route('data-dasar.jenis-data', $item->id) }}"
                                 class="public-data-type public-directory-card public-directory-list-card"
                                 style="background: {{ $item->warna ?: '#0f766e' }};">
-                                <span class="public-directory-card-logo" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                                <span class="public-directory-card-logo" aria-hidden="true"><i class="fas fa-database"></i></span>
                                 <small>{{ $item->has_element_count }} element data</small>
                                 <strong>{{ $item->nama }}</strong>
-                                <span>Lihat data dasar <i class="fas fa-arrow-right ml-1"></i></span>
+                                <span>Lihat jenis data <i class="fas fa-arrow-right ml-1"></i></span>
                             </a>
                         @else
                             <a href="{{ route('data-dasar.unit', $item->id) }}"
@@ -100,7 +100,7 @@
                 @empty
                     <div class="col-12">
                         <div class="public-empty-state py-5">
-                            <p>Belum ada {{ $isUrusan ? 'urusan' : 'unit kerja' }} tersedia.</p>
+                            <p>Belum ada {{ $isJenisData ? 'jenis data' : 'unit kerja' }} tersedia.</p>
                         </div>
                     </div>
                 @endforelse

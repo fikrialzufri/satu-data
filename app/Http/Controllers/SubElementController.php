@@ -8,6 +8,7 @@ use App\Models\Element;
 use App\Models\Legenda;
 use App\Models\SubElement;
 use App\Models\SubElementTahun;
+use App\Services\PdfGenerator;
 use App\Traits\CrudTrait;
 use Illuminate\Http\Request;
 use DB;
@@ -15,6 +16,7 @@ use Excel;
 use Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Satuan;
 use App\Models\Unit;
 use Carbon\Carbon;
@@ -151,8 +153,9 @@ class SubElementController extends Controller
                 
                 [
                     'name'    => 'meta_data',
-                    'input'    => 'textarea',
-                    'alias'    => 'Meta Data',
+                    'input'    => 'file',
+                    'alias'    => 'Meta Data (PDF)',
+                    'accept'   => 'application/pdf',
                 ],
                 [
                     'name'    => 'element_id',
@@ -208,8 +211,9 @@ class SubElementController extends Controller
                 ],
                 [
                     'name'    => 'meta_data',
-                    'input'    => 'textarea',
-                    'alias'    => 'Meta Data',
+                    'input'    => 'file',
+                    'alias'    => 'Meta Data (PDF)',
+                    'accept'   => 'application/pdf',
                 ],
                 
                 [
@@ -493,7 +497,18 @@ class SubElementController extends Controller
             $subElement->keterangan = $request->keterangan;
             $subElement->sumber_data = $request->sumber_data;
             $subElement->metode_perhitungan = $request->metode_perhitungan;
-            $subElement->meta_data = $request->meta_data;
+            
+            // Handle meta_data PDF upload
+            if ($request->hasFile('meta_data')) {
+                $file = $request->file('meta_data');
+                if ($file->isValid() && $file->getClientMimeType() === 'application/pdf') {
+                    $path = $file->store('metadata', 'public');
+                    $subElement->meta_data = $path;
+                }
+            } else {
+                $subElement->meta_data = $request->meta_data;
+            }
+            
             $subElement->lokasi_data = $this->normalizeLokasiData($request->lokasi_data ?? []);
             $subElement->element_id = $element_id;
             $subElement->satuan_id = $request->satuan_id;
@@ -565,7 +580,22 @@ class SubElementController extends Controller
             $subElement->keterangan = $request->keterangan;
             $subElement->sumber_data = $request->sumber_data;
             $subElement->metode_perhitungan = $request->metode_perhitungan;
-            $subElement->meta_data = $request->meta_data;
+            
+            // Handle meta_data PDF upload
+            if ($request->hasFile('meta_data')) {
+                $file = $request->file('meta_data');
+                if ($file->isValid() && $file->getClientMimeType() === 'application/pdf') {
+                    // Delete old file if exists
+                    if ($subElement->meta_data && Storage::disk('public')->exists($subElement->meta_data)) {
+                        Storage::disk('public')->delete($subElement->meta_data);
+                    }
+                    $path = $file->store('metadata', 'public');
+                    $subElement->meta_data = $path;
+                }
+            } else {
+                $subElement->meta_data = $request->meta_data;
+            }
+            
             $subElement->lokasi_data = $this->normalizeLokasiData($request->lokasi_data ?? []);
             $subElement->element_id =  $element_id;
             $subElement->satuan_id = $request->satuan_id;

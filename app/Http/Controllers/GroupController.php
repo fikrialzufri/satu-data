@@ -81,6 +81,11 @@ class GroupController extends Controller
                 'input'    => 'warna',
                 'alias'    => 'Warna',
             ],
+            [
+                'name'    => 'gambar',
+                'input'    => 'image',
+                'alias'    => 'Gambar',
+            ],
         ];
     }
     public function configSearch()
@@ -116,6 +121,12 @@ class GroupController extends Controller
                 'alias'    => 'Warna',
                 'default'    => '#006838',
                 'validasi'    => ['required'],
+            ],
+            [
+                'name'    => 'gambar',
+                'input'    => 'image',
+                'alias'    => 'Gambar (PNG)',
+                'validasi'    => ['image', 'mimes:png,jpg,jpeg', 'max:2048'],
             ],
         ];
     }

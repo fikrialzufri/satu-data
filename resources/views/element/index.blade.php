@@ -128,7 +128,7 @@
                             <th>Kode</th>
                             <th>Urusan</th>
                             <th>Jenis data</th>
-                            <th>Metadata</th>
+                            <!-- <th>Metadata</th>   -->
                             <th class="text-center">Indikator</th>
                             @canany(['edit-' . $route, 'delete-' . $route, 'create-' . $route])
                                 <th class="text-center element-catalog-action">Aksi</th>
@@ -152,7 +152,7 @@
                                 <td><span class="element-code">{{ $item->kode }}</span></td>
                                 <td><span class="element-tag">{{ $item->group ?: '-' }}</span></td>
                                 <td><span class="element-tag element-tag-muted">{{ $item->jenis_data ?: '-' }}</span></td>
-                                <td>
+                                <!-- <td>
                                     @if ($item->metadata_pdf)
                                         <a href="{{ route('element.metadata', $item->id) }}" target="_blank" rel="noopener"
                                             class="element-metadata-link">
@@ -161,7 +161,7 @@
                                     @else
                                         <span class="element-muted-text">Belum tersedia</span>
                                     @endif
-                                </td>
+                                </td> -->
                                 <td class="text-center">
                                     <a @auth href="{{ route('sub_element.index') }}?element_id={{ $item->id }}" @endauth
                                         @guest href="{{ route('kategorielement') }}?element_id={{ $item->id }}" @endguest

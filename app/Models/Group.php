@@ -21,6 +21,7 @@ class Group extends Model
         'keterangan',
         'dokumentasi',
         'setuju',
+        'gambar',
     ];
 
     public function setNamaAttribute($value)

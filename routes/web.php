@@ -38,9 +38,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/infografik', [InfografikController::class, 'index'])->name('infografik.index');
 Route::get('/infografiks', [InfografikController::class, 'index'])->name('infografik.gallery');
 Route::get('/pencarian', [SearchController::class, 'index'])->name('search');
-Route::get('/data-dasar/urusan', [DataDasarController::class, 'urusanIndex'])->name('data-dasar.urusan.index');
+Route::get('/data-dasar/jenis-data', [DataDasarController::class, 'jenisDataIndex'])->name('data-dasar.jenis-data.index');
 Route::get('/data-dasar/unit', [DataDasarController::class, 'unitIndex'])->name('data-dasar.unit.index');
-Route::get('/data-dasar/urusan/{urusan}', [DataDasarController::class, 'urusan'])->name('data-dasar.jenis-data');
+Route::get('/data-dasar/jenis-data/{jenis_data}', [DataDasarController::class, 'jenisData'])->name('data-dasar.jenis-data');
 Route::get('/data-dasar/group/{group}', [DataDasarController::class, 'group'])->name('data-dasar.group');
 Route::get('/data-dasar/unit/{unit}', [DataDasarController::class, 'unit'])->name('data-dasar.unit');
 if (app()->environment('production')) {

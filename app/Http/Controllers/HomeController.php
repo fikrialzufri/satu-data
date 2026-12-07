@@ -84,6 +84,9 @@ class HomeController extends Controller
             );
         }
         $dataGroupsForChart = Group::orderBy('nama')->get();
+        $dataGroupsForChart->each(function ($group) {
+            $group->element_count = Element::where('group_id', $group->id)->count();
+        });
         $groupIds = $dataGroupsForChart->pluck('id')->toArray();
 
         $dataUnitAll = Unit::with(['hasJenisUnit'])
@@ -234,7 +237,8 @@ class HomeController extends Controller
             'infografikTerbaru',
             'totalUnit',
             'totalElement',
-            'totalInfografik'
+            'totalInfografik',
+            'dataGroupsForChart'
         ));
     }
 }

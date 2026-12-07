@@ -286,10 +286,10 @@
                                 </tr>
                                 <tr>
                                     <td>
-                                        Meta Data
+                                        Meta Data (PDF)
                                     </td>
                                     <td>
-                                        <span id="metaData"></span>
+                                        <div id="metaData"></div>
                                     </td>
                                 </tr>
                                 <tr>
@@ -437,7 +437,18 @@
             $('#satuan').html(satuan);
             $('#keterangan').html(keterangan);
             $('#metodePerhitungan').html(metodePerhitungan);
-            $('#metaData').html(metaData);
+            
+            // Handle metaData - check if it's a PDF file path
+            let metaHtml = '';
+            if (metaData && metaData.endsWith('.pdf')) {
+                const pdfUrl = '{{ asset("storage/") }}' + '/' + metaData;
+                metaHtml = '<embed src="' + pdfUrl + '" type="application/pdf" width="100%" height="400px" />' +
+                    '<br><a href="' + pdfUrl + '" target="_blank" class="btn btn-sm btn-primary mt-2"><i class="fas fa-external-link-alt"></i> Buka di Tab Baru</a>';
+            } else {
+                metaHtml = metaData || '-';
+            }
+            $('#metaData').html(metaHtml);
+            
             $('#sumberData').html(sumberData);
 
             // Format lokasi data

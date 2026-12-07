@@ -10,17 +10,17 @@ use Illuminate\Http\Request;
 
 class DataDasarController extends Controller
 {
-    public function urusanIndex()
+    public function jenisDataIndex()
     {
         $dataGroup = JenisData::withCount('hasElement')
             ->orderBy('nama')
             ->get();
 
         return view('data-dasar.list', [
-            'title' => 'Daftar urusan',
-            'activeType' => 'urusan',
-            'pageTitle' => 'Daftar urusan',
-            'pageDescription' => 'Jelajahi kategori data sektoral dan element data yang tersedia pada setiap urusan.',
+            'title' => 'Daftar jenis data',
+            'activeType' => 'jenis-data',
+            'pageTitle' => 'Daftar jenis data',
+            'pageDescription' => 'Jelajahi jenis data sektoral dan element data yang tersedia pada setiap jenis data.',
             'dataGroup' => $dataGroup,
             'dataUnitAll' => collect(),
         ]);

@@ -161,10 +161,20 @@
             class="form-control-file {{ $errors->has($item['name']) ? 'is-invalid' : '' }}">
         <small class="form-text text-muted">Format PDF, maksimal 10 MB.</small>
         @if ($store == 'update' && !empty($data[$item['name']]))
-            <a href="{{ route('element.metadata', $data->id) }}" target="_blank" rel="noopener"
-                class="btn btn-sm btn-outline-danger mt-2">
-                <i class="fas fa-file-pdf mr-1"></i> Lihat metadata saat ini
-            </a>
+            @if ($item['name'] === 'meta_data' && $data[$item['name']] && str_ends_with($data[$item['name']], '.pdf'))
+                <div class="mt-2">
+                    <embed src="{{ asset('storage/' . $data[$item['name']]) }}" type="application/pdf" width="100%" height="300px" />
+                    <br>
+                    <a href="{{ asset('storage/' . $data[$item['name']]) }}" target="_blank" class="btn btn-sm btn-primary mt-2">
+                        <i class="fas fa-external-link-alt mr-1"></i> Buka di Tab Baru
+                    </a>
+                </div>
+            @else
+                <a href="{{ route('element.metadata', $data->id) }}" target="_blank" rel="noopener"
+                    class="btn btn-sm btn-outline-danger mt-2">
+                    <i class="fas fa-file-pdf mr-1"></i> Lihat metadata saat ini
+                </a>
+            @endif
         @endif
     @endif
     @if ($item['input'] == 'textarea')

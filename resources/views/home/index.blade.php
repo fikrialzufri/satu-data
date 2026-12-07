@@ -23,7 +23,7 @@
                 <form action="{{ route('search') }}" method="GET" class="public-search-form">
                     <div class="public-search-input">
                         <i class="fas fa-search"></i>
-                        <input type="search" name="q" placeholder="Cari data, urusan, unit, atau infografik..."
+                        <input type="search" name="q" placeholder="Cari data, jenis data, unit, atau infografik..."
                             aria-label="Cari data">
                     </div>
                     <button type="submit" class="btn public-btn-primary">
@@ -39,7 +39,7 @@
                     </a>
                 </div>
             </div>
-            <div class="public-hero-stat d-none d-md-block">
+            <div class="public-hero-stat">
                 <span>Elemen data tersedia</span>
                 <strong>{{ number_format($totalElement, 0, ',', '.') }}</strong>
                 <small><i class="fas fa-arrow-up mr-1"></i> Terhubung lintas sektor</small>
@@ -99,13 +99,13 @@
                 </a>
             </div>
             <div class="col-lg-3 col-sm-6">
-                <a href="{{ route('data-dasar.urusan.index') }}" class="public-stat-card public-stat-link public-stat-card-urusan h-100"
-                    aria-label="Lihat daftar urusan">
-                    <div class="public-stat-icon"><i class="fas fa-layer-group"></i></div>
+                <a href="{{ route('jenis_data.index') }}" class="public-stat-card public-stat-link public-stat-card-jenis-data h-100"
+                    aria-label="Lihat daftar jenis data">
+                    <div class="public-stat-icon"><i class="fas fa-database"></i></div>
                     <div class="public-stat-card-copy">
-                        <span>Urusan</span>
+                        <span>Jenis Data</span>
                         <strong>{{ number_format($dataGroup->count(), 0, ',', '.') }}</strong>
-                        <small>kategori data sektoral</small>
+                        <small>jenis data sektoral</small>
                         <em>Lihat daftar <i class="fas fa-arrow-right ml-1"></i></em>
                     </div>
                 </a>
@@ -128,28 +128,28 @@
                 </div>
             </div>
             <div class="public-directory-tabs" role="tablist" aria-label="Pilih direktori data">
-                <button type="button" class="public-directory-tab active" data-directory-tab="urusan" role="tab" aria-selected="true">
-                    <i class="fas fa-layer-group mr-2"></i> Urusan
+                <button type="button" class="public-directory-tab active" data-directory-tab="jenis-data" role="tab" aria-selected="true">
+                    <i class="fas fa-database mr-2"></i> Jenis Data
                 </button>
                 <button type="button" class="public-directory-tab" data-directory-tab="unit" role="tab" aria-selected="false">
                     <i class="fas fa-building mr-2"></i> Unit kerja
                 </button>
             </div>
 
-            <div class="public-directory-panel active" id="data-directory-urusan" data-directory-panel="urusan" role="tabpanel">
+            <div class="public-directory-panel active" id="data-directory-jenis-data" data-directory-panel="jenis-data" role="tabpanel">
                 <div class="public-directory-toolbar">
                     <div class="public-directory-filter">
-                        <label for="filter-urusan"><i class="fas fa-search"></i></label>
-                        <input type="search" id="filter-urusan" data-directory-filter="urusan"
-                            placeholder="Ketik untuk mencari urusan..." autocomplete="off">
+                        <label for="filter-jenis-data"><i class="fas fa-search"></i></label>
+                        <input type="search" id="filter-jenis-data" data-directory-filter="jenis-data"
+                            placeholder="Ketik untuk mencari jenis data..." autocomplete="off">
                     </div>
                     @if ($dataGroup->count() > 8)
-                        <button type="button" class="public-directory-toggle" data-directory-toggle="urusan">
+                        <button type="button" class="public-directory-toggle" data-directory-toggle="jenis-data">
                             <span>Lihat semua</span> <i class="fas fa-arrow-right ml-1"></i>
                         </button>
                     @endif
                 </div>
-                <div class="row public-directory-items" data-directory-list="urusan">
+                <div class="row public-directory-items" data-directory-list="jenis-data">
                     @forelse ($dataGroup as $index => $item)
                         <div class="col-xl-3 col-md-6 mb-3">
                             <div class="public-directory-item" data-directory-item
@@ -157,18 +157,18 @@
                                 @if ($index >= 8) style="display: none;" @endif>
                                 <a href="{{ route('data-dasar.jenis-data', $item->id) }}"
                                     class="public-data-type public-directory-card" style="background: {{ $item->warna ?: '#0f766e' }};">
-                                    <span class="public-directory-card-logo" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+                                    <span class="public-directory-card-logo" aria-hidden="true"><i class="fas fa-database"></i></span>
                                     <small>{{ $item->public_element_count }} element data</small>
                                     <strong>{{ $item->nama }}</strong>
-                                    <span>Lihat data dasar <i class="fas fa-arrow-right ml-1"></i></span>
+                                    <span>Lihat jenis data <i class="fas fa-arrow-right ml-1"></i></span>
                                 </a>
                             </div>
                         </div>
                     @empty
-                        <div class="col-12"><div class="public-empty-state py-4"><p>Belum ada urusan tersedia.</p></div></div>
+                        <div class="col-12"><div class="public-empty-state py-4"><p>Belum ada jenis data tersedia.</p></div></div>
                     @endforelse
                     <div class="col-12 public-directory-filter-empty" data-directory-empty style="display: none;">
-                        <div class="public-empty-state py-4"><p>Urusan yang dicari belum ditemukan.</p></div>
+                        <div class="public-empty-state py-4"><p>Jenis data yang dicari belum ditemukan.</p></div>
                     </div>
                 </div>
             </div>
@@ -251,6 +251,43 @@
                         Jelajahi unit <i class="fas fa-arrow-right ml-1"></i>
                     </a>
                 </section>
+            </div>
+        </section>
+
+        <section class="mb-4">
+            <div class="public-content-card">
+                <div class="public-card-heading">
+                    <div>
+                        <h3>Berbagai urusan tersedia dalam SISMUT</h3>
+                        <p>Daftar kategori data sektoral yang dapat dijelajahi.</p>
+                    </div>
+                    <span class="public-stat-icon"><i class="fas fa-layer-group"></i></span>
+                </div>
+                <div class="public-directory-toolbar mb-3">
+                    <div class="public-directory-filter">
+                        <label for="filter-group-list"><i class="fas fa-search"></i></label>
+                        <input type="search" id="filter-group-list" placeholder="Cari urusan..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="row group-list-grid" id="group-list-grid">
+                    @forelse ($dataGroupsForChart as $index => $group)
+                        <div class="col-xl-11th col-lg-3 col-md-3 col-6 mb-3" data-group-item
+                            data-search-text="{{ strtolower($group->nama) }}">
+                            <a href="{{ route('data-dasar.group', $group->id) }}" class="public-group-mini text-decoration-none text-center d-block">
+                                <div class="public-group-mini-image">
+                                    @if ($group->gambar)
+                                        <img src="{{ asset('storage/group/thumbnail/' . $group->gambar) }}" alt="{{ $group->nama }}" class="img-fluid">
+                                    @else
+                                        <i class="fas fa-layer-group fa-2x text-primary"></i>
+                                    @endif
+                                </div>
+                                <div class="public-group-mini-name">{{ $group->nama }}</div>
+                            </a>
+                        </div>
+                    @empty
+                        <div class="col-12"><div class="public-empty-state py-4"><p>Belum ada urusan tersedia.</p></div></div>
+                    @endforelse
+                </div>
             </div>
         </section>
 
@@ -401,8 +438,8 @@
         var directoryHash = window.location.hash;
         if (directoryHash === '#data-directory-unit') {
             activateDirectoryTab('unit', true);
-        } else if (directoryHash === '#data-directory-urusan') {
-            activateDirectoryTab('urusan', true);
+        } else if (directoryHash === '#data-directory-jenis-data') {
+            activateDirectoryTab('jenis-data', true);
         }
 
         document.querySelectorAll('[data-directory-filter]').forEach(function(input) {
@@ -447,6 +484,19 @@
             }
             renderDirectory();
         });
+
+        // Group list filter
+        var groupFilterInput = document.getElementById('filter-group-list');
+        if (groupFilterInput) {
+            var groupItems = Array.prototype.slice.call(document.querySelectorAll('[data-group-item]'));
+            groupFilterInput.addEventListener('input', function() {
+                var keyword = this.value.trim().toLowerCase();
+                groupItems.forEach(function(item) {
+                    var matches = !keyword || (item.getAttribute('data-search-text') || '').indexOf(keyword) !== -1;
+                    item.style.display = matches ? '' : 'none';
+                });
+            });
+        }
 
         // Chart.js - Pie Chart for Top 10 Unit Data
         if (document.getElementById('line_chart')) {
@@ -529,6 +579,45 @@
         }
         @media (max-width: 767px) {
             .visitor-stat-number { font-size: 2.5rem; }
+        }
+
+        /* Group mini cards */
+        .public-group-mini {
+            border-radius: 8px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            background: transparent;
+        }
+        .public-group-mini:hover {
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+        .public-group-mini-image {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+        }
+        .public-group-mini-image img {
+            max-width: 100%;
+            max-height: 70px;
+            object-fit: contain;
+        }
+        .public-group-mini-name {
+            font-size: 0.7rem;
+            color: #2d3748;
+            font-weight: 500;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+        @media (min-width: 1200px) {
+            .col-xl-11th {
+                flex: 0 0 9.090909%;
+                max-width: 9.090909%;
+            }
         }
     </style>
 

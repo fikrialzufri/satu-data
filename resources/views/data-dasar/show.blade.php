@@ -7,7 +7,7 @@
         $isGroup = $type !== 'unit';
         $backAnchor = '#data-directory';
         $recordDescription = $record->keterangan ?: ($isGroup
-            ? 'Kumpulan element data yang termasuk dalam urusan ini.'
+            ? 'Kumpulan element data yang termasuk dalam jenis data ini.'
             : 'Kumpulan element data yang dikelola oleh unit kerja ini.');
         $heroLogo = !$isGroup && $record->logo
             ? asset('storage/unit/thumbnail/' . $record->logo)
@@ -31,14 +31,14 @@
             <div class="data-basic-hero-content">
                 <div class="public-context-hero-brand data-basic-context-brand">
                     <span class="public-context-hero-mark">
-                        <i class="fas {{ $isGroup ? 'fa-layer-group' : 'fa-building' }}" aria-hidden="true"></i>
+                        <i class="fas {{ $isGroup ? 'fa-database' : 'fa-building' }}" aria-hidden="true"></i>
                     </span>
-                    <span>{{ $isGroup ? 'Urusan' : 'Unit kerja' }}</span>
+                    <span>{{ $isGroup ? 'Jenis Data' : 'Unit kerja' }}</span>
                 </div>
                 <a href="{{ route('home') . $backAnchor }}" class="data-basic-back-link">
                     <i class="fas fa-arrow-left mr-1"></i> Kembali ke direktori
                 </a>
-                <span class="data-basic-eyebrow"><i class="fas {{ $isGroup ? 'fa-layer-group' : 'fa-building' }} mr-2"></i> Data dasar · {{ $label }}</span>
+                <span class="data-basic-eyebrow"><i class="fas {{ $isGroup ? 'fa-database' : 'fa-building' }} mr-2"></i> Data dasar · {{ $label }}</span>
                 <h1>{{ $title }}</h1>
                 <p>{{ $recordDescription }}</p>
                 <div class="data-basic-meta">
@@ -57,7 +57,7 @@
                 @if ($heroLogo)
                     <img src="{{ $heroLogo }}" alt="Logo {{ $heroLogoAlt }}">
                 @else
-                    <i class="fas {{ $isGroup ? 'fa-layer-group' : 'fa-building' }}" aria-hidden="true"></i>
+                    <i class="fas {{ $isGroup ? 'fa-database' : 'fa-building' }}" aria-hidden="true"></i>
                 @endif
             </div>
         </section>
@@ -73,7 +73,7 @@
             </article>
             <article class="data-basic-summary-card">
                 <span class="data-basic-summary-icon"><i class="fas fa-building"></i></span>
-                <div><small>{{ $isGroup ? 'Unit terhubung' : 'Urusan terhubung' }}</small><strong>{{ number_format($isGroup ? $totalUnits : $totalGroups, 0, ',', '.') }}</strong><span>cakupan data</span></div>
+                <div><small>{{ $isGroup ? 'Unit terhubung' : 'Jenis data terhubung' }}</small><strong>{{ number_format($isGroup ? $totalUnits : $totalGroups, 0, ',', '.') }}</strong><span>cakupan data</span></div>
             </article>
         </section>
 
