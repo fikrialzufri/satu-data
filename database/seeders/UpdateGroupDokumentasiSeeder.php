@@ -13,10 +13,9 @@ class UpdateGroupDokumentasiSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
-       $files = Storage::disk('public')->files('group');
-
+        $files = Storage::disk('public')->files('group');
         $basenames = array_map('basename', $files);
 
         $updated = 0;
@@ -36,23 +35,14 @@ class UpdateGroupDokumentasiSeeder extends Seeder
                 continue;
             }
 
-            $thumbnailPath = "group/thumbnail/{$matched}";
-
-            $thumb = Storage::disk('public')->exists($thumbnailPath)
-                ? $thumbnailPath
-                : null;
-
-            $group->dokumentasi = json_encode([
-                'image' => "group/{$matched}",
-                'thumbnail' => $thumb,
-            ]);
+            $group->gambar = "{$matched}";
 
             if ($group->save()) {
                 $updated++;
             }
         }
 
-        $this->command->info("Berhasil update: {$updated} Group");
+        $this->command->info("Berhasil update gambar: {$updated} Group");
         $this->command->info("Gambar tidak ditemukan: {$notFound} Group");
     }
 }
