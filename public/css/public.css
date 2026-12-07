@@ -8,7 +8,8 @@
     --public-bg: #f6faf8;
 }
 
-body, .public-shell {
+body,
+.public-shell {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 15px;
 }
@@ -737,7 +738,7 @@ body, .public-shell {
     align-items: stretch;
 }
 
-.public-home-top-grid > [class*="col-"] {
+.public-home-top-grid>[class*="col-"] {
     display: flex;
     flex-direction: column;
 }
@@ -903,7 +904,7 @@ body, .public-shell {
     transform: translateY(-4px);
 }
 
-.public-directory-card > span:not(.public-directory-card-logo) {
+.public-directory-card>span:not(.public-directory-card-logo) {
     bottom: 16px;
     display: block;
     font-size: 10px;
@@ -1147,7 +1148,7 @@ body, .public-shell {
 
 .data-basic-summary-card small,
 .data-basic-summary-card strong,
-.data-basic-summary-card div > span {
+.data-basic-summary-card div>span {
     display: block;
 }
 
@@ -1163,7 +1164,7 @@ body, .public-shell {
     line-height: 1;
 }
 
-.data-basic-summary-card div > span {
+.data-basic-summary-card div>span {
     color: var(--public-muted);
     font-size: 10px;
     margin-top: 5px;
@@ -1377,7 +1378,7 @@ body, .public-shell {
     text-align: center;
 }
 
-.data-basic-empty > span {
+.data-basic-empty>span {
     align-items: center;
     background: var(--public-mint);
     border-radius: 50%;
@@ -1691,7 +1692,7 @@ body, .public-shell {
 .element-detail-hero h1 {
     font-size: clamp(28px, 4vw, 44px);
     font-weight: 800;
-    letter-spacing: -1.3px;
+    /* letter-spacing: -1.3px; */
     line-height: 1.1;
     margin: 0 0 12px;
 }
@@ -1861,7 +1862,7 @@ body, .public-shell {
     margin: 0;
 }
 
-.element-filter-form label > span {
+.element-filter-form label>span {
     color: var(--public-muted);
     display: block;
     font-size: 9px;
@@ -2918,7 +2919,7 @@ body, .public-shell {
     grid-template-columns: 1fr 1fr;
 }
 
-.element-download-fields label > span {
+.element-download-fields label>span {
     color: var(--public-muted);
     display: block;
     font-size: 10px;
@@ -3151,7 +3152,7 @@ body, .public-shell {
         width: 100%;
     }
 
-    .element-catalog-actions > * {
+    .element-catalog-actions>* {
         flex: 1;
     }
 
@@ -4076,11 +4077,11 @@ select.public-gallery-control:focus {
     width: 100%;
 }
 
-.public-context-hero-brand > span:last-child {
+.public-context-hero-brand>span:last-child {
     line-height: 1.2;
 }
 
-.public-context-hero > .public-context-hero-background {
+.public-context-hero>.public-context-hero-background {
     z-index: -1;
 }
 
@@ -4088,9 +4089,9 @@ select.public-gallery-control:focus {
 .public-context-hero .data-basic-hero-content,
 .public-context-hero .element-detail-hero-content,
 .public-context-hero .public-context-hero-brand,
-.public-context-hero > h1,
-.public-context-hero > p,
-.public-context-hero > form {
+.public-context-hero>h1,
+.public-context-hero>p,
+.public-context-hero>form {
     position: relative;
     z-index: 2;
 }
@@ -4354,7 +4355,7 @@ select.public-gallery-control:focus {
     margin: 0 0 10px;
 }
 
-.public-directory-list-hero-content > p:not(.public-gallery-eyebrow) {
+.public-directory-list-hero-content>p:not(.public-gallery-eyebrow) {
     color: rgba(255, 255, 255, .78);
     font-size: 13px;
     line-height: 1.65;
@@ -5064,7 +5065,7 @@ select.public-gallery-control:focus {
     max-width: 800px;
 }
 
-.public-infographic-detail-hero-content > p {
+.public-infographic-detail-hero-content>p {
     color: rgba(255, 255, 255, .73);
     font-size: 13px;
     line-height: 1.7;
@@ -5491,7 +5492,7 @@ select.public-gallery-control:focus {
     padding: 9px 0;
 }
 
-.public-infographic-detail-meta-row + .public-infographic-detail-meta-row {
+.public-infographic-detail-meta-row+.public-infographic-detail-meta-row {
     border-top: 1px solid #f0f5f2;
 }
 
@@ -5524,13 +5525,13 @@ select.public-gallery-control:focus {
     margin-bottom: 17px;
 }
 
-.public-infographic-related-heading > a {
+.public-infographic-related-heading>a {
     color: var(--public-green);
     font-size: 11px;
     font-weight: 800;
 }
 
-.public-infographic-related-heading > a:hover {
+.public-infographic-related-heading>a:hover {
     color: var(--public-green-dark);
     text-decoration: none;
 }
@@ -5577,7 +5578,7 @@ select.public-gallery-control:focus {
     transform: scale(1.05);
 }
 
-.public-infographic-related-media > span:first-child {
+.public-infographic-related-media>span:first-child {
     align-items: center;
     color: #88a39a;
     display: flex;
@@ -5609,7 +5610,7 @@ select.public-gallery-control:focus {
     padding: 14px 15px 16px;
 }
 
-.public-infographic-related-body > span {
+.public-infographic-related-body>span {
     color: var(--public-green);
     font-size: 9px;
     font-weight: 800;
@@ -5677,7 +5678,7 @@ select.public-gallery-control:focus {
         max-width: 100%;
     }
 
-    .public-infographic-detail-hero-content > p {
+    .public-infographic-detail-hero-content>p {
         font-size: 12px;
         max-width: 310px;
     }
@@ -5765,13 +5766,23 @@ select.public-gallery-control:focus {
         height: 180px;
     }
 }
+
 /* Scoped readability overrides for /element and /kategorielement */
 .element-catalog-page,
-.element-detail-page { font-size: 15px; }
+.element-detail-page {
+    font-size: 15px;
+}
+
 .element-catalog-page .table,
-.element-detail-page .table { font-size: 15px; }
+.element-detail-page .table {
+    font-size: 15px;
+}
+
 .element-catalog-page .table th,
-.element-detail-page .table th { font-size: 15px; }
+.element-detail-page .table th {
+    font-size: 15px;
+}
+
 .element-catalog-page .table td,
 .element-detail-page .table td,
 .element-catalog-page label,
@@ -5783,13 +5794,25 @@ select.public-gallery-control:focus {
 .element-catalog-page .element-unit-chip,
 .element-detail-page .element-unit-chip,
 .element-catalog-page .public-link,
-.element-detail-page .public-link { font-size: 15px !important; }
+.element-detail-page .public-link {
+    font-size: 15px !important;
+}
+
 .element-catalog-page h1,
-.element-detail-page h1 { font-size: 15px !important; }
+.element-detail-page h1 {
+    font-size: 15px !important;
+}
+
 .element-catalog-page h2,
-.element-detail-page h2 { font-size: 15px !important; }
+.element-detail-page h2 {
+    font-size: 15px !important;
+}
+
 .element-catalog-page h3,
-.element-detail-page h3 { font-size: 15px !important; }
+.element-detail-page h3 {
+    font-size: 15px !important;
+}
+
 .element-catalog-page .public-section-kicker,
 .element-detail-page .public-section-kicker,
 .element-catalog-page .public-card-heading h3,
@@ -5807,22 +5830,41 @@ select.public-gallery-control:focus {
 .element-catalog-page .element-filter-form input,
 .element-detail-page .element-filter-form input,
 .element-catalog-page .element-filter-button,
-.element-detail-page .element-filter-button { font-size: 15px !important; }
+.element-detail-page .element-filter-button {
+    font-size: 15px !important;
+}
+
 .element-catalog-page .public-result-card p,
-.element-detail-page .public-result-card p { font-size: 15px !important; }
+.element-detail-page .public-result-card p {
+    font-size: 15px !important;
+}
 
 /* Table content needs its own override because base table rules use 8–12px. */
 .element-catalog-page .element-catalog-table,
 .element-catalog-page .element-catalog-table td,
-.element-catalog-page .element-catalog-table th { font-size: 15px !important; }
-.element-catalog-page .element-catalog-table th { font-weight: 800; }
+.element-catalog-page .element-catalog-table th {
+    font-size: 15px !important;
+}
+
+.element-catalog-page .element-catalog-table th {
+    font-weight: 800;
+}
+
 .element-catalog-page .element-catalog-name-link strong,
 .element-catalog-page .element-code,
 .element-catalog-page .element-tag,
 .element-catalog-page .element-metadata-link,
 .element-catalog-page .element-muted-text,
 .element-catalog-page .element-indicator-count strong,
-.element-catalog-page .element-indicator-count span { font-size: 15px !important; }
+.element-catalog-page .element-indicator-count span {
+    font-size: 15px !important;
+}
+
 .element-catalog-page .element-indicator-count i,
-.element-catalog-page .element-action-button { font-size: 15px !important; }
-.element-catalog-page .element-catalog-footer { font-size: 15px !important; }
+.element-catalog-page .element-action-button {
+    font-size: 15px !important;
+}
+
+.element-catalog-page .element-catalog-footer {
+    font-size: 15px !important;
+}
