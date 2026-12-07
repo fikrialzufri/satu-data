@@ -39,11 +39,7 @@
                     </a>
                 </div>
             </div>
-            <div class="public-hero-stat">
-                <span>Elemen data tersedia</span>
-                <strong>{{ number_format($totalElement, 0, ',', '.') }}</strong>
-                <small><i class="fas fa-arrow-up mr-1"></i> Terhubung lintas sektor</small>
-            </div>
+            
         </section>
 
         @if ($imageBanner != '')
